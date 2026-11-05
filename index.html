@@ -580,7 +580,7 @@
       position: relative; width: 100%; max-width: 480px;
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 20px 20px 0 0; padding: 1.5rem 1.25rem 2rem;
-      z-index: 1;
+      z-index: 1; max-height: 88vh; overflow-y: auto;
     }
     .settings-header {
       display: flex; justify-content: space-between; align-items: center;
@@ -848,6 +848,84 @@
       .cal-number { font-size: 3.25rem; }
       .acct-grid  { grid-template-columns: 1fr; }
     }
+    /* ── Shared chips (run type, 1–5 scales, muscle feedback) ── */
+    .chips { display:flex; gap:5px; flex-wrap:wrap; }
+    .chip {
+      flex:1 1 0; min-width:40px; padding:8px 6px; border-radius:8px;
+      background:var(--card); border:1px solid var(--border); color:var(--sub);
+      font-family:'Barlow Condensed',sans-serif; font-size:0.875rem; font-weight:700;
+      letter-spacing:0.04em; text-transform:uppercase; cursor:pointer; white-space:nowrap;
+    }
+    .chip:hover { border-color:var(--silver); color:var(--text); }
+    .chip.on { background:var(--bg); border-color:var(--silver); color:var(--silver); }
+    .mini-label { font-size:0.6875rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin:0.75rem 0 0.375rem; display:flex; justify-content:space-between; gap:8px; }
+    .mini-label span { text-transform:none; letter-spacing:0; font-weight:400; }
+    .note-line { font-size:0.8125rem; color:var(--sub); line-height:1.5; }
+    .note-line b { color:var(--text); font-weight:600; }
+    .st-good { color:#6ab06a; } .st-warn { color:#E8A838; } .st-bad { color:#D46B6B; }
+    .stat3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .stat4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .stat-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:8px 6px; text-align:center; min-width:0; }
+    .stat-box .v { font-family:'Barlow Condensed',sans-serif; font-size:1.25rem; font-weight:700; color:var(--text); line-height:1.1; font-variant-numeric:tabular-nums; }
+    .stat-box .k { font-size:0.6875rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+
+    /* ── Recovery score ── */
+    .rec-extra { grid-column:1 / -1; }
+    .rec-score-row { grid-column:1 / -1; display:flex; align-items:center; gap:10px; padding-top:0.75rem; border-top:1px solid var(--border); }
+    .rec-score-num { font-family:'Bebas Neue',cursive; font-size:2rem; line-height:1; letter-spacing:0.03em; min-width:2.6ch; }
+    .rec-score-txt { font-size:0.8125rem; color:var(--sub); line-height:1.45; }
+
+    /* ── Run log ── */
+    .run-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.625rem; margin-top:0.75rem; }
+    .run-pace { margin-top:0.75rem; }
+
+    /* ── Programme ── */
+    .prog-days { display:grid; gap:6px; margin-top:0.75rem; }
+    .prog-day { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; text-align:left;
+      padding:10px 12px; border-radius:9px; background:var(--card); border:1px solid var(--border); color:var(--text);
+      font-family:'Barlow',sans-serif; font-size:0.9375rem; cursor:pointer; }
+    .prog-day:hover { border-color:var(--silver); }
+    .prog-day small { color:var(--muted); font-size:0.75rem; white-space:nowrap; }
+    .fb-muscle { border-top:1px solid var(--border); padding-top:0.75rem; margin-top:0.75rem; }
+    .fb-muscle h4 { font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--text); }
+    .fb-row { display:grid; grid-template-columns:4.75rem 1fr; gap:8px; align-items:center; margin-top:6px; }
+    .fb-row > span { font-size:0.6875rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+    .fb-row .chip { padding:7px 4px; font-size:0.8125rem; min-width:0; }
+    .confirm-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:0.5rem; }
+
+    /* ── Race view ── */
+    .race-hero { text-align:center; padding:1.25rem 0 0.5rem; }
+    .race-days { font-family:'Bebas Neue',cursive; font-size:4rem; line-height:0.95; letter-spacing:0.02em;
+      background:linear-gradient(175deg,#fff 0%,#C4C2BE 45%,#888 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .race-sub { font-size:0.8125rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; }
+    .race-name { font-family:'Barlow Condensed',sans-serif; font-size:1.25rem; font-weight:700; letter-spacing:0.04em; color:var(--text); margin-top:0.375rem; }
+    .phase-bar { display:flex; gap:3px; margin:1rem 0 0.375rem; }
+    .phase-seg { height:6px; border-radius:3px; background:var(--border); }
+    .phase-seg.done { background:#3a3a3a; }
+    .phase-seg.now { background:var(--gold); }
+    .phase-names { display:flex; gap:3px; font-size:0.6875rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+    .phase-names span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .phase-names .now { color:var(--gold); font-weight:700; }
+    .plan-row { display:grid; grid-template-columns:4.5rem 1fr auto; gap:10px; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--border); font-size:0.875rem; }
+    .plan-row:last-child { border-bottom:none; }
+    .plan-row .t { font-family:'Barlow Condensed',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--sub); }
+    .plan-row .d { color:var(--text); }
+    .plan-row .s { font-size:0.8125rem; text-align:right; white-space:nowrap; }
+    .run-list-row { display:grid; grid-template-columns:4.75rem 3.5rem 1fr auto; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.875rem; font-variant-numeric:tabular-nums; align-items:baseline; }
+    .run-list-row:last-child { border-bottom:none; }
+    .zone-tag { font-family:'Barlow Condensed',sans-serif; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+    .adv-item { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+    .adv-item:last-child { border-bottom:none; }
+    .adv-dot { width:8px; height:8px; border-radius:50%; margin-top:7px; flex:none; }
+    .adv-item b { display:block; font-size:0.9375rem; color:var(--text); font-weight:600; }
+    .adv-item p { font-size:0.8125rem; color:var(--sub); line-height:1.5; }
+    .hist-row { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.8125rem; color:var(--sub); }
+    .hist-row:last-child { border-bottom:none; }
+    .settings-hint { font-size:0.75rem; color:var(--muted); margin-top:8px; line-height:1.5; }
+    .settings-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .settings-sheet .form-input, .settings-sheet .form-select, .settings-sheet .form-textarea { font-size:16px; }
+    .settings-sheet .form-textarea { font-family:ui-monospace,Menlo,monospace; font-size:13px; min-height:220px; }
+    .bnav-btn { min-width:0; }
   </style>
 </head>
 <body>
@@ -950,6 +1028,25 @@
           <input type="number" id="r-soreness" class="recovery-input" placeholder="1–10" min="1" max="10" oninput="saveRecovery()">
           <span class="recovery-unit">/ 10</span>
         </div>
+      </div>
+      <div class="rec-extra">
+        <div class="mini-label">Sleep quality <span>1 poor · 5 great</span></div>
+        <div class="chips" data-scale="quality"></div>
+        <div class="mini-label">Stress <span>1 calm · 5 high</span></div>
+        <div class="chips" data-scale="stress"></div>
+        <div class="mini-label">Energy <span>1 flat · 5 great</span></div>
+        <div class="chips" data-scale="energy"></div>
+      </div>
+      <div class="recovery-field">
+        <label>Resting HR</label>
+        <div class="recovery-field-inner">
+          <input type="number" id="r-rhr" class="recovery-input" placeholder="—" min="30" max="120" oninput="saveRecovery()">
+          <span class="recovery-unit">bpm</span>
+        </div>
+      </div>
+      <div class="rec-score-row" id="rec-score-row">
+        <div class="rec-score-num" id="rec-score-num">—</div>
+        <div class="rec-score-txt" id="rec-score-txt">Log sleep plus one more signal to get a recovery score.</div>
       </div>
     </div>
 
@@ -1126,6 +1223,27 @@
       </div>
     </div>
 
+    <div class="sec-label">Programme</div>
+    <div class="card" id="prog-card" style="margin-bottom:1rem;"></div>
+
+    <div class="sec-label">Run</div>
+    <div class="card" id="run-card" style="margin-bottom:1rem;">
+      <div class="chips" id="run-type">
+        <button class="chip" data-v="easy" onclick="setRunType('easy')">Easy</button>
+        <button class="chip" data-v="tempo" onclick="setRunType('tempo')">Tempo</button>
+        <button class="chip" data-v="long" onclick="setRunType('long')">Long</button>
+        <button class="chip" data-v="intervals" onclick="setRunType('intervals')">Speed</button>
+        <button class="chip" data-v="race" onclick="setRunType('race')">Race</button>
+      </div>
+      <div class="run-grid">
+        <div class="activity-field"><label>Distance (km)</label><input type="number" id="run-km" step="0.01" inputmode="decimal" placeholder="0.00" oninput="saveRun()"></div>
+        <div class="activity-field"><label>Time</label><input type="text" id="run-time" inputmode="numeric" placeholder="mm:ss" oninput="saveRun()"></div>
+        <div class="activity-field"><label>Avg HR</label><input type="number" id="run-hr" inputmode="numeric" placeholder="bpm" oninput="saveRun()"></div>
+        <div class="activity-field full" style="grid-column:1 / -1;"><label>Notes</label><input type="text" id="run-note" placeholder="e.g. treadmill, calf fine" oninput="saveRun()"></div>
+      </div>
+      <div class="run-pace note-line" id="run-pace"></div>
+    </div>
+
     <div class="sec-label">Activity</div>
     <div class="card">
       <div class="activity-grid">
@@ -1163,6 +1281,9 @@
     <div class="trends-header">
       <h2><span class="trends-name" id="trends-name"></span> — Trends</h2>
     </div>
+
+    <div class="chart-card" id="checkin-card"><div class="chart-title">Weekly check-in</div><div class="note-line">Loading…</div></div>
+    <div class="chart-card" id="recovery-card-trends"><div class="chart-title">Recovery</div><div class="note-line">Loading…</div></div>
 
     <div class="range-btns">
       <button class="range-btn active" id="rb-7"  onclick="setRange(7)">7D</button>
@@ -1205,6 +1326,13 @@
       <div id="photo-list"></div>
     </div>
   </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     RACE
+══════════════════════════════════════ -->
+<div id="view-race" class="view">
+  <div class="container" id="race-content"></div>
 </div>
 
 <!-- ══════════════════════════════════════
@@ -1261,6 +1389,10 @@
     <span class="bnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="2.5" y="9" width="2.5" height="6" rx="1"/><rect x="5" y="10.5" width="2" height="3" rx="0.5"/><line x1="7" y1="12" x2="17" y2="12"/><rect x="17" y="10.5" width="2" height="3" rx="0.5"/><rect x="19" y="9" width="2.5" height="6" rx="1"/></svg></span>
     Training
   </button>
+  <button class="bnav-btn" id="bn-race" onclick="showView('race')">
+    <span class="bnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
+    Race
+  </button>
   <button class="bnav-btn" id="bn-trends" onclick="showView('trends')">
     <span class="bnav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
     Trends
@@ -1304,6 +1436,40 @@
     <div class="settings-section-label" style="margin-top:1.25rem;">Smart targets</div>
     <button class="goal-btn" id="smart-toggle" style="width:100%;" onclick="toggleSmart()">Off</button>
     <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.5;">Adjusts each day's carb and calorie target from the work you did, tomorrow's plan, your goal and your weight trend. Your own targets become the base for a moderate day.</div>
+
+    <div class="settings-section-label" style="margin-top:1.5rem;">Weekly check-in</div>
+    <label class="form-label" for="set-rate">Target weight change (kg / week)</label>
+    <select class="form-select" id="set-rate" onchange="saveRate()">
+      <option value="">Use goal default</option>
+      <option value="-0.75">−0.75</option><option value="-0.5">−0.50</option><option value="-0.4">−0.40</option>
+      <option value="-0.3">−0.30</option><option value="-0.25">−0.25</option><option value="-0.2">−0.20</option>
+      <option value="0">0 (hold)</option><option value="0.1">+0.10</option><option value="0.25">+0.25</option>
+    </select>
+    <div class="settings-hint">The check-in compares your 7-day average weight with the week before and suggests a change to your base calories and carbs to hit this rate.</div>
+
+    <div class="settings-section-label" style="margin-top:1.5rem;">Race</div>
+    <div class="form-group"><label class="form-label" for="set-race-name">Race</label><input class="form-input" id="set-race-name" placeholder="e.g. Liverpool Half Marathon"></div>
+    <div class="settings-row">
+      <div class="form-group"><label class="form-label" for="set-race-date">Date</label><input class="form-input" type="date" id="set-race-date"></div>
+      <div class="form-group"><label class="form-label" for="set-race-goal">Goal time</label><input class="form-input" id="set-race-goal" placeholder="h:mm:ss"></div>
+    </div>
+    <div class="settings-row">
+      <div class="form-group"><label class="form-label" for="set-race-km">Distance (km)</label><input class="form-input" type="number" step="0.1" id="set-race-km" placeholder="21.1"></div>
+      <div class="form-group"><label class="form-label" for="set-race-w1">Plan week 1 starts</label><input class="form-input" type="date" id="set-race-w1"></div>
+    </div>
+    <button class="btn btn-ghost btn-full" onclick="saveRaceSettings()">Save race</button>
+
+    <div class="settings-section-label" style="margin-top:1.5rem;">Programme</div>
+    <textarea class="form-textarea" id="set-program" spellcheck="false" placeholder="# Legs&#10;Barbell Hack Squat | quads | 4 | 8-10&#10;Leg Press | quads | 4 | 10-15"></textarea>
+    <div class="settings-hint">One session per <b>#</b> heading. Each exercise: name | muscle | sets | rep range. Saving restarts set progression from these numbers.</div>
+    <button class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="saveProgramText()">Save programme</button>
+    <div class="settings-hint" id="set-program-msg"></div>
+
+    <div class="settings-section-label" style="margin-top:1.5rem;">Your data</div>
+    <label class="form-label" for="set-import">Import a file (e.g. your Hybrid Program history)</label>
+    <input type="file" id="set-import" accept=".json,application/json" class="form-input" onchange="importFile(this)">
+    <div class="settings-hint" id="set-import-msg">Adds runs, weigh-ins and intake only on days where that field is empty. Nothing you've logged here is overwritten.</div>
+    <button class="btn btn-ghost btn-full" style="margin-top:10px;" onclick="exportData()">Export my data (.json)</button>
   </div>
 </div>
 
@@ -1417,6 +1583,7 @@ function switchUser(uid) {
   loadToday().then(() => {
     if (cur === 'trends') renderTrends();
     if (cur === 'acct')   renderAcct();
+    if (cur === 'race')   renderRace();
   });
 }
 
@@ -1434,7 +1601,8 @@ function showView(name, setup = false) {
   if (bn) bn.classList.add('active');
   if (name === 'trends') renderTrends();
   if (name === 'acct')   renderAcct();
-  if (name === 'train')  { renderStreak(); loadExerciseHistory(currentUser).then(refreshExerciseHints); }
+  if (name === 'race')   renderRace();
+  if (name === 'train')  { renderStreak(); renderProgram(); loadExerciseHistory(currentUser).then(refreshExerciseHints); }
 }
 
 // ── Date navigation ────────────────────────────
@@ -1529,6 +1697,12 @@ function populateDay(data) {
   const r = data.recovery || {};
   document.getElementById('r-sleep').value    = r.sleep    ?? '';
   document.getElementById('r-soreness').value = r.soreness ?? '';
+  document.getElementById('r-rhr').value      = r.rhr      ?? '';
+  recScale = { quality: r.quality || null, stress: r.stress || null, energy: r.energy || null };
+  renderRecChips();
+  renderRecScore();
+  fillRunInputs(data.run);
+  renderProgram();
   setDayTypeUI(data.dayType || null);
   updateCalTotal();
 }
@@ -1810,13 +1984,21 @@ function saveRecovery() {
   saveTimer.recovery = setTimeout(async () => {
     const sleep    = parseFloat(document.getElementById('r-sleep').value)  || null;
     const soreness = parseInt(document.getElementById('r-soreness').value) || null;
-    await patchDay({ recovery: { sleep, soreness } });
+    const rhr      = parseInt(document.getElementById('r-rhr').value) || null;
+    const rec = { sleep, soreness, rhr, quality: recScale.quality || null, stress: recScale.stress || null, energy: recScale.energy || null };
+    await patchDay({ recovery: rec });
+    const cache = (dayData[currentUser] = dayData[currentUser] || {});
+    cache[currentDate] = Object.assign({}, cache[currentDate], { recovery: rec });
+    renderRecScore();
   }, 600);
 }
 
-function classifyDayType(steps, cardio, groups) {
+function classifyDayType(steps, cardio, groups, run) {
+  if (run && run.km > 0) {
+    if (run.type === 'long' || run.type === 'race' || run.km >= 10 || (groups.some(g => g.exercises?.some(e => e.exercise?.trim())))) return 'high_output';
+  }
   if (profiles[currentUser]?.smartTargets) {
-    const score = activityScore(steps, cardio, groups).total;
+    const score = activityScore(steps, cardio, groups, run).total;
     return score >= 5.5 ? 'high_output' : score >= 1 ? 'standard' : 'rest';
   }
   const text = (cardio || '').toLowerCase();
@@ -1826,7 +2008,7 @@ function classifyDayType(steps, cardio, groups) {
   const isLongMile  = text.includes('mile') && num >= 5;
   const isHighSteps = steps >= 15000;
   const hasStrength = groups.some(g => g.exercises?.some(e => e.exercise?.trim()));
-  const hasCardio   = text.trim().length > 0;
+  const hasCardio   = text.trim().length > 0 || !!(run && run.km > 0);
   if (isLongKm || isLongMin || isLongMile || isHighSteps || (hasStrength && hasCardio)) return 'high_output';
   if (hasStrength || hasCardio) return 'standard';
   return 'rest';
@@ -1834,13 +2016,14 @@ function classifyDayType(steps, cardio, groups) {
 
 function autoClassifyDayType(steps, cardio, groups) {
   if (dayTypeManual) return;
-  const type = classifyDayType(steps, cardio, groups);
+  const type = classifyDayType(steps, cardio, groups, readRunInputs());
   setDayTypeUI(type);
   patchDay({ dayType: type }).catch(() => {});
 }
 
 // ── Streak ─────────────────────────────────────
 function hasWorkout(day) {
+  if (day?.run?.km > 0) return true;
   if (day?.activity?.cardio?.trim()) return true;
   if (!day?.activity?.training?.length) return false;
   return day.activity.training.some(g =>
@@ -1963,6 +2146,7 @@ function setRange(days) {
 
 async function renderTrends() {
   document.getElementById('trends-name').textContent = profiles[currentUser]?.name || '';
+  renderCheckin().catch(e => console.error('checkin', e));
 
   const days = await loadDayRange(currentUser, trendRange);
   const labels   = days.map(d => fmtShort(d.date));
@@ -2647,6 +2831,7 @@ const GOAL_LABELS = { build_muscle: 'Build Muscle', lose_fat: 'Lose Fat', mainta
 function openSettings() {
   setGoalUI(profiles[currentUser]?.goal || null);
   setSmartUI();
+  fillExtraSettings();
   document.getElementById('settings-modal').classList.add('open');
 }
 
@@ -2690,8 +2875,12 @@ function shiftDateStr(str, n) {
   return localDateStr(d);
 }
 
-function activityScore(steps, cardio, groups) {
+function activityScore(steps, cardio, groups, run) {
   const parts = [];
+  if (run && run.km > 0) {
+    const hard = /tempo|intervals|race/.test(run.type || '');
+    parts.push({ label: run.km.toFixed(1) + ' km ' + (run.type || 'run'), pts: run.km * (hard ? 0.5 : 0.35) });
+  }
   const stepPts = Math.max(0, (steps || 0) - 6000) / 1000 * 0.5;
   if (stepPts > 0) parts.push({ label: Number(steps).toLocaleString() + ' steps', pts: stepPts });
   const rows = (groups || []).reduce((n, g) => n + (g.exercises || []).filter(e => e.exercise && e.exercise.trim()).length, 0);
@@ -2715,7 +2904,7 @@ function kindFromScore(s) { return s < 1 ? 'rest' : s < 4 ? 'easy' : s < 6.5 ? '
 
 function scoreOfDay(d) {
   const a = (d && d.activity) || {};
-  return activityScore(a.steps, a.cardio, a.training || []).total;
+  return activityScore(a.steps, a.cardio, a.training || [], d && d.run).total;
 }
 
 async function loadSmartWindow(uid, date) {
@@ -2763,7 +2952,7 @@ function computeSmart(uid, date) {
   if (!p.smartTargets || !w || !base.carbs) return null;
   const d = w[date] || {};
   const act = d.activity || {};
-  const actual = activityScore(act.steps, act.cardio, act.training || []);
+  const actual = activityScore(act.steps, act.cardio, act.training || [], d.run);
   let score = actual.total, planNote = null;
   if (date >= todayStr()) {
     const plan = plannedToday(w, date);
@@ -2822,6 +3011,8 @@ async function refreshSmart() {
       cardio: document.getElementById('act-cardio').value.trim(),
       training: getWorkoutGroups(),
     });
+    const lr = readRunInputs();
+    if (lr) live.run = lr; else delete live.run;
     const wv = parseFloat(document.getElementById('w-input').value);
     if (wv) live.weight = wv;
     smartWindow[uid][date] = live;
@@ -2938,7 +3129,8 @@ async function generateWeeklyReview() {
     const weekData = days.map(d => ({
       date:      d.date,
       dayType:   d.dayType  || null,
-      load_score: d.activity ? activityScore(d.activity.steps, d.activity.cardio, d.activity.training || []).total : null,
+      load_score: (d.activity || d.run) ? activityScore(d.activity?.steps, d.activity?.cardio, d.activity?.training || [], d.run).total : null,
+      run:       d.run ? { type: d.run.type, km: d.run.km, time: fmtDur(d.run.sec), pace_per_km: fmtPace(d.run.sec / d.run.km), avg_hr: d.run.hr || null, note: d.run.note || null } : null,
       weight:    d.weight   || null,
       nutrition: d.nutrition ? { kcal: d.nutrition.kcal, protein: d.nutrition.protein, carbs: d.nutrition.carbs, fat: d.nutrition.fat } : null,
       training:  d.activity  ? {
@@ -2949,7 +3141,7 @@ async function generateWeeklyReview() {
           .filter(e => e.exercise)
           .map(e => ({ exercise: e.exercise, sets: e.sets || null, weight: e.weight || null, reps: e.reps || null }))),
       } : null,
-      recovery:  d.recovery  ? { sleep: d.recovery.sleep, soreness: d.recovery.soreness } : null,
+      recovery:  d.recovery  ? { sleep: d.recovery.sleep, soreness: d.recovery.soreness, sleep_quality_1to5: d.recovery.quality || null, stress_1to5: d.recovery.stress || null, energy_1to5: d.recovery.energy || null, resting_hr: d.recovery.rhr || null, recovery_score: recScore(d.recovery) } : null,
     }));
 
     const systemPrompt = `You are a coaching reasoning layer, not a source of raw facts.
@@ -2970,6 +3162,8 @@ Hard rules (never override):
 - Never recommend reducing calories and adding cardio in the same week (physique_002).
 - For Lose Fat: compare loads on repeated lifts across the 14 days. Flag any clear drop in load on the main lifts (physique_003).
 - Flag a 7-day average weight change faster than 1% of bodyweight per week in either direction (physique_004, physique_012).
+- If race is present: judge runs against race.zones (seconds per km). Easy runs faster than the easy zone count as pace creep (recovery_001). Compare logged runs with race.this_week_plan and note sessions done or missing. In Build and Peak phases, strength is maintenance-lean: do not recommend adding strength volume.
+- recovery_score is 0–100 (75+ recovered, 55–74 moderate, under 55 under-recovered). Three or more days under 55, or resting HR 5+ bpm above its recent level, outranks any recommendation to progress.
 
 Respond ONLY with valid JSON — no markdown fences, no prose outside the JSON:
 {
@@ -2987,6 +3181,7 @@ Respond ONLY with valid JSON — no markdown fences, no prose outside the JSON:
       macro_targets: targets,
       smart_targets: !!profile.smartTargets,
       calorie_target: profile.calorieTarget || null,
+      race: raceContext(profile),
       week_data: weekData,
       knowledge_chunks: KNOWLEDGE_BASE,
     });
@@ -3045,6 +3240,705 @@ Respond ONLY with valid JSON — no markdown fences, no prose outside the JSON:
     btn.disabled = false;
     btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Generate Weekly Review';
   }
+}
+
+// ══════════════════════════════════════════════
+//  RUNS · RACE · WEEKLY CHECK-IN · RECOVERY · PROGRAMME
+//  Merged from Recomp Coach and the Hybrid Program page.
+// ══════════════════════════════════════════════
+const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const avgOf = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const round5 = v => Math.round(v / 5) * 5;
+
+function parseDur(str) {
+  const p = String(str || '').trim().split(':').map(x => parseInt(x, 10));
+  if (!String(str || '').trim() || p.some(isNaN)) return null;
+  if (p.length === 3) return p[0] * 3600 + p[1] * 60 + p[2];
+  if (p.length === 2) return p[0] * 60 + p[1];
+  if (p.length === 1) return p[0] * 60;
+  return null;
+}
+function fmtDur(s) {
+  if (!s) return '—';
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+}
+function fmtPace(s) {
+  if (!s || !isFinite(s)) return '—';
+  s = Math.round(s);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function mondayOf(date) {
+  const d = new Date(date + 'T12:00:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return localDateStr(d);
+}
+async function loadDaysBetween(uid, from, to) {
+  const snap = await db.collection('logs').doc(uid).collection('days')
+    .where(firebase.firestore.FieldPath.documentId(), '>=', from)
+    .where(firebase.firestore.FieldPath.documentId(), '<=', to).get();
+  const map = {};
+  snap.forEach(d => { map[d.id] = d.data(); });
+  return map;
+}
+function flash(el, text) { if (el) el.textContent = text; }
+
+// ── Run log ────────────────────────────────────
+let runType = null;
+function setRunType(t) { runType = runType === t ? null : t; paintRunType(); saveRun(); }
+function paintRunType() {
+  document.querySelectorAll('#run-type .chip').forEach(b => b.classList.toggle('on', b.dataset.v === runType));
+}
+function readRunInputs() {
+  const el = id => document.getElementById(id);
+  if (!el('run-km')) return null;
+  const km = parseFloat(el('run-km').value);
+  if (!(km > 0)) return null;
+  const r = { type: runType || 'easy', km: Math.round(km * 100) / 100 };
+  const sec = parseDur(el('run-time').value); if (sec) r.sec = sec;
+  const hr = parseInt(el('run-hr').value, 10); if (hr) r.hr = hr;
+  const note = el('run-note').value.trim(); if (note) r.note = note;
+  return r;
+}
+function fillRunInputs(run) {
+  run = run || {};
+  runType = run.type || null;
+  paintRunType();
+  document.getElementById('run-km').value   = run.km ?? '';
+  document.getElementById('run-time').value = run.sec ? fmtDur(run.sec) : '';
+  document.getElementById('run-hr').value   = run.hr ?? '';
+  document.getElementById('run-note').value = run.note ?? '';
+  renderRunPace(run.km ? run : null);
+}
+function zoneCheck(type, pace) {
+  const z = (profiles[currentUser] || {}).race?.zones;
+  if (!z) return null;
+  const key = (type === 'long' || type === 'easy') ? 'easy' : type === 'tempo' ? 'tempo' : type === 'race' ? 'hm' : null;
+  const band = key && z[key];
+  if (!band) return null;
+  const rng = fmtPace(band[0]) + '–' + fmtPace(band[1]);
+  const name = key === 'easy' ? 'easy' : key === 'tempo' ? 'tempo' : 'half-marathon';
+  if (pace < band[0] - 3) return { cls: 'st-warn', txt: 'quicker than ' + name + ' zone (' + rng + ')' };
+  if (pace > band[1] + 3) return { cls: key === 'easy' ? 'st-good' : 'st-warn', txt: 'slower than ' + name + ' zone (' + rng + ')' };
+  return { cls: 'st-good', txt: 'in ' + name + ' zone (' + rng + ')' };
+}
+function renderRunPace(run) {
+  const out = document.getElementById('run-pace');
+  if (!out) return;
+  if (!run || !run.km) { out.innerHTML = ''; return; }
+  if (!run.sec) { out.innerHTML = 'Add a time to see your pace.'; return; }
+  const pace = run.sec / run.km;
+  const z = zoneCheck(run.type, pace);
+  out.innerHTML = '<b>' + fmtPace(pace) + '/km</b>' + (run.hr ? ' · ' + run.hr + ' bpm' : '') +
+    (z ? ' · <span class="' + z.cls + '">' + z.txt + '</span>' : '');
+}
+function saveRun() {
+  clearTimeout(saveTimer.run);
+  renderRunPace(readRunInputs());
+  saveTimer.run = setTimeout(async () => {
+    const r = readRunInputs();
+    try { await patchDay({ run: r || firebase.firestore.FieldValue.delete() }); }
+    catch (e) { if (r) { console.error(e); return; } }
+    const cache = (dayData[currentUser] = dayData[currentUser] || {});
+    cache[currentDate] = Object.assign({}, cache[currentDate]);
+    if (r) cache[currentDate].run = r; else delete cache[currentDate].run;
+    refreshSmart();
+    renderStreak();
+    autoClassifyDayType(parseInt(document.getElementById('act-steps').value) || 0,
+      document.getElementById('act-cardio').value.trim(), getWorkoutGroups());
+  }, 800);
+}
+
+// ── Recovery score ─────────────────────────────
+let recScale = {};
+function renderRecChips() {
+  document.querySelectorAll('[data-scale]').forEach(box => {
+    const k = box.dataset.scale;
+    box.innerHTML = [1, 2, 3, 4, 5].map(n =>
+      '<button type="button" class="chip' + (recScale[k] === n ? ' on' : '') + '" onclick="setRecScale(\'' + k + '\',' + n + ')">' + n + '</button>').join('');
+  });
+}
+function setRecScale(k, n) { recScale[k] = recScale[k] === n ? null : n; renderRecChips(); renderRecScore(); saveRecovery(); }
+function recScore(r, rhrBase) {
+  if (!r) return null;
+  const parts = [];
+  if (r.sleep > 0)  parts.push([clampN((r.sleep - 5) / 3, 0, 1), 0.35]);
+  if (r.quality)    parts.push([(r.quality - 1) / 4, 0.2]);
+  if (r.stress)     parts.push([(5 - r.stress) / 4, 0.15]);
+  if (r.energy)     parts.push([(r.energy - 1) / 4, 0.15]);
+  if (r.soreness)   parts.push([(10 - r.soreness) / 9, 0.15]);
+  if (parts.length < 2) return null;
+  let s = parts.reduce((a, [v, w]) => a + v * w, 0) / parts.reduce((a, [, w]) => a + w, 0) * 100;
+  if (rhrBase && r.rhr && r.rhr > rhrBase + 5) s -= 10;
+  return Math.round(clampN(s, 0, 100));
+}
+const recBand = s => s == null ? null : s >= 75 ? 'good' : s >= 55 ? 'warn' : 'bad';
+const REC_LABEL = { good: 'Recovered', warn: 'Moderate', bad: 'Under-recovered' };
+const REC_COLOR = { good: '#6ab06a', warn: '#E8A838', bad: '#D46B6B' };
+function renderRecScore() {
+  const num = document.getElementById('rec-score-num'), txt = document.getElementById('rec-score-txt');
+  if (!num) return;
+  const r = {
+    sleep: parseFloat(document.getElementById('r-sleep').value) || null,
+    soreness: parseInt(document.getElementById('r-soreness').value, 10) || null,
+    quality: recScale.quality, stress: recScale.stress, energy: recScale.energy,
+  };
+  const s = recScore(r), b = recBand(s);
+  num.textContent = s ?? '—';
+  num.style.color = b ? REC_COLOR[b] : 'var(--muted)';
+  const tip = { good: 'Train as programmed.', warn: 'Train as planned, but hold volume and skip PR attempts.',
+                bad: 'Drop 1 set per exercise and leave 2 extra reps in reserve, or make it an easy day.' };
+  txt.textContent = s == null ? 'Log sleep plus one more signal to get a recovery score.' : REC_LABEL[b] + '. ' + tip[b];
+}
+function rhrBaseline(map, date) {
+  const v = [];
+  for (let i = 3; i <= 17; i++) { const x = map[shiftDateStr(date, -i)]?.recovery?.rhr; if (x) v.push(x); }
+  return v.length >= 5 ? avgOf(v) : null;
+}
+function recoveryAdvice(map) {
+  const t = todayStr(), p = profiles[currentUser] || {}, out = [];
+  const last7 = f => { const v = []; for (let i = 0; i < 7; i++) { const x = map[shiftDateStr(t, -i)]?.recovery?.[f]; if (x) v.push(x); } return v; };
+  const sl = avgOf(last7('sleep')), sq = avgOf(last7('quality')), st = avgOf(last7('stress')),
+        en = avgOf(last7('energy')), so = avgOf(last7('soreness'));
+  const scores = [0, 1, 2].map(i => { const d = shiftDateStr(t, -i); return recScore(map[d]?.recovery, rhrBaseline(map, d)); });
+  const base = rhrBaseline(map, t), rhrNow = avgOf([0, 1, 2].map(i => map[shiftDateStr(t, -i)]?.recovery?.rhr).filter(Boolean));
+  if (scores.every(s => s != null && s < 55))
+    out.push(['bad', 'Three low-recovery days in a row', 'Take a rest day, or run the next session with 1 set fewer per exercise and 2 extra reps in reserve. If it carries into next week, start the deload early.']);
+  if (base && rhrNow && rhrNow > base + 5)
+    out.push(['bad', 'Resting heart rate is up', 'Recent resting HR is ' + Math.round(rhrNow) + ' bpm against a baseline of ' + Math.round(base) + '. That often means accumulated fatigue or illness coming on. Hold volume and keep runs easy for a few days.']);
+  const z = p.race?.zones?.easy;
+  if (z) {
+    const easy = [];
+    for (let i = 0; i < 21; i++) { const r = map[shiftDateStr(t, -i)]?.run; if (r && r.type === 'easy' && r.sec && r.km) easy.push(r.sec / r.km); }
+    const quick = easy.slice(0, 3).filter(pc => pc < z[0] - 3).length;
+    if (easy.length >= 2 && quick >= 2)
+      out.push(['warn', 'Easy runs are creeping quick', quick + ' of your last ' + Math.min(3, easy.length) + ' easy runs were faster than ' + fmtPace(z[0]) + '/km. Easy pace protects the tempo and long run; slow these down even if they feel fine.']);
+  }
+  if (sl != null && sl < 7) out.push(['warn', 'Sleep is averaging ' + sl.toFixed(1) + ' h', 'Aim for 7.5–9 hours: the same wake time every day, caffeine stopped 8–10 hours before bed, a cool, dark room.']);
+  if (sq != null && sq < 3) out.push(['warn', 'Sleep quality is low', 'Dim screens for the last hour, finish the last big meal 2–3 hours before bed, and keep alcohol out of the week.']);
+  if (st != null && st >= 3.5) out.push(['warn', 'Stress is running high', 'High life stress eats into recovery. Add 10 minutes of slow breathing or meditation each day and don\'t add training volume this week.']);
+  if (so != null && so >= 6) out.push(['warn', 'Soreness is lingering', 'Keep this week\'s sets where they are, and mark those muscles "Still sore" in the programme feedback so next week pulls back.']);
+  if (en != null && en <= 2.5 && p.goal === 'lose_fat') out.push(['warn', 'Energy is low in a deficit', 'Move more carbs into the meal 1–2 hours before training. If it lasts two weeks, take a week at maintenance before resuming the cut.']);
+  if (!out.length && (sl != null || sq != null)) out.push(['good', 'Recovery is solid', 'Train as programmed. Keep sleep and stress where they are.']);
+  if (!out.length) out.push(['info', 'Not enough data yet', 'Log sleep plus quality, stress, energy or soreness on the Today tab for a few days.']);
+  return out;
+}
+function renderRecoveryTrends(map) {
+  const card = document.getElementById('recovery-card-trends');
+  if (!card) return;
+  const t = todayStr(), labels = [], vals = [], cols = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = shiftDateStr(t, -i), s = recScore(map[d]?.recovery, rhrBaseline(map, d));
+    labels.push(fmtShort(d)); vals.push(s); cols.push(s == null ? '#333' : REC_COLOR[recBand(s)]);
+  }
+  const today = vals[vals.length - 1], b = recBand(today);
+  const dotC = { good: '#6ab06a', warn: '#E8A838', bad: '#D46B6B', info: '#C4C2BE' };
+  card.innerHTML = '<div class="chart-title">Recovery</div>' +
+    '<div class="note-line" style="margin-bottom:0.75rem;">Today: <b style="color:' + (b ? REC_COLOR[b] : 'var(--muted)') + '">' + (today ?? '—') + (b ? ' · ' + REC_LABEL[b] : '') + '</b> · 75+ recovered, 55–74 moderate, under 55 under-recovered</div>' +
+    '<div class="chart-wrap" style="height:130px;"><canvas id="ch-recovery"></canvas></div>' +
+    '<div style="margin-top:0.75rem;">' + recoveryAdvice(map).map(([lv, ti, tx]) =>
+      '<div class="adv-item"><span class="adv-dot" style="background:' + dotC[lv] + '"></span><div><b>' + escH(ti) + '</b><p>' + escH(tx) + '</p></div></div>').join('') + '</div>';
+  killChart('ch-recovery');
+  charts['ch-recovery'] = new Chart(document.getElementById('ch-recovery'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: vals, backgroundColor: cols, borderRadius: 3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { grid: { color: '#181818' }, ticks: { maxTicksLimit: 7 } }, y: { min: 0, max: 100, grid: { color: '#181818' }, ticks: { stepSize: 25 } } } },
+  });
+}
+
+// ── Weekly check-in ────────────────────────────
+function goalRate(p) {
+  return (p.targetRate !== undefined && p.targetRate !== null && p.targetRate !== '') ? Number(p.targetRate) : (GOAL_WEIGHT_RATE[p.goal] || 0);
+}
+function baseKcalOf(p) {
+  const m = p.macroTargets || {};
+  return p.calorieTarget || ((m.protein || 0) * 4 + (m.carbs || 0) * 4 + (m.fat || 0) * 9) || 0;
+}
+function computeCheckin(map, p) {
+  const t = todayStr();
+  const w = (a, b) => { const v = []; for (let i = a; i <= b; i++) { const x = map[shiftDateStr(t, -i)]?.weight; if (x) v.push(x); } return v; };
+  const cur = w(0, 6), prev = w(7, 13);
+  const intake = [];
+  for (let i = 0; i <= 13; i++) { const k = map[shiftDateStr(t, -i)]?.nutrition?.kcal; if (k > 0) intake.push(k); }
+  const ck = { A: avgOf(cur), B: avgOf(prev), nCur: cur.length, nPrev: prev.length, rate: goalRate(p), base: baseKcalOf(p), nIntake: intake.length, avgIntake: avgOf(intake) };
+  if (cur.length < 4 || prev.length < 4) { ck.status = 'data'; return ck; }
+  if (!ck.base) { ck.status = 'targets'; return ck; }
+  ck.actual = ck.A - ck.B;
+  const gap = ck.rate - ck.actual;
+  ck.tdee = intake.length >= 8 ? ck.avgIntake - ck.actual * 7700 / 7 : null;
+  ck.change = 0;
+  if (Math.abs(gap) < 0.1) {
+    ck.status = 'ontrack';
+    ck.why = 'Your 7-day average is moving at your target rate. Keep everything the same.';
+  } else if (intake.length >= 8 && ((gap < 0 && ck.avgIntake > ck.base + 150) || (gap > 0 && ck.avgIntake < ck.base - 150))) {
+    ck.status = 'adherence';
+    ck.why = 'You averaged ' + Math.round(ck.avgIntake) + ' kcal against a base of ' + ck.base + ' kcal. Hit the current targets for another week before changing them.';
+  } else {
+    const proposed = ck.tdee != null ? ck.tdee + ck.rate * 7700 / 7 : ck.base + gap * 7700 / 7;
+    ck.change = clampN(round5(proposed - ck.base), -200, 200);
+    if (Math.abs(ck.change) < 50) ck.change = 0;
+    ck.status = ck.change ? 'adjust' : 'ontrack';
+    ck.why = ck.tdee != null
+      ? 'Your logged intake and weight trend put your real maintenance at about ' + round5(ck.tdee).toLocaleString() + ' kcal. The change moves you toward your target rate, capped at 200 kcal a week and taken from carbs.'
+      : 'Your trend is ' + (gap > 0 ? 'below' : 'above') + ' your target rate. The change is capped at 200 kcal a week and taken from carbs. Log intake on most days and this gets more precise.';
+    if (!ck.change) ck.why = 'The gap is too small to act on. Keep everything the same.';
+  }
+  const m = p.macroTargets || {};
+  ck.newKcal = ck.base + ck.change;
+  ck.newCarbs = Math.max(50, (m.carbs || 0) + Math.round(ck.change / 4 / 5) * 5);
+  return ck;
+}
+async function renderCheckin() {
+  const card = document.getElementById('checkin-card');
+  if (!card) return;
+  const uid = currentUser, t = todayStr();
+  const map = await loadDaysBetween(uid, shiftDateStr(t, -27), t);
+  if (uid !== currentUser) return;
+  renderRecoveryTrends(map);
+  const p = profiles[uid] || {};
+  const ck = computeCheckin(map, p);
+  window._ck = ck;
+  const due = !p.lastCheckin || p.lastCheckin <= shiftDateStr(t, -7);
+  const sign = v => (v > 0 ? '+' : '') + v.toFixed(2);
+  let h = '<div class="smart-head"><span class="chart-title" style="margin:0">Weekly check-in</span><span class="zone-tag ' + (due ? 'st-warn' : 'st-good') + '">' +
+    (due ? 'Due' : 'Done ' + fmtShort(p.lastCheckin)) + '</span></div>' +
+    '<div class="stat4" style="margin-bottom:0.75rem;">' +
+    '<div class="stat-box"><div class="v">' + (ck.A ? ck.A.toFixed(1) : '—') + '</div><div class="k">This wk</div></div>' +
+    '<div class="stat-box"><div class="v">' + (ck.B ? ck.B.toFixed(1) : '—') + '</div><div class="k">Last wk</div></div>' +
+    '<div class="stat-box"><div class="v">' + (ck.A && ck.B ? sign(ck.A - ck.B) : '—') + '</div><div class="k">kg / wk</div></div>' +
+    '<div class="stat-box"><div class="v">' + sign(ck.rate) + '</div><div class="k">Target</div></div></div>';
+  if (ck.status === 'data') h += '<div class="note-line">The check-in needs at least 4 weigh-ins in each of the last two weeks. You have ' + ck.nCur + ' this week and ' + ck.nPrev + ' last week.</div>';
+  else if (ck.status === 'targets') h += '<div class="note-line">Set your calorie and macro targets on the Today tab first. The check-in adjusts them.</div>';
+  else {
+    h += '<div class="note-line">' + escH(ck.why) + '</div>';
+    if (ck.status === 'adjust') {
+      h += '<div class="note-line" style="margin-top:0.5rem;"><b>Proposed:</b> ' + (ck.change > 0 ? '+' : '') + ck.change + ' kcal → base ' + ck.newKcal.toLocaleString() + ' kcal, carbs ' + ck.newCarbs + ' g' +
+        ((p.smartTargets) ? ' (smart targets still flex each day from this base)' : '') + '.</div>' +
+        '<div class="confirm-row"><button class="btn btn-primary btn-sm" onclick="applyCheckin()">Apply new targets</button><button class="btn btn-ghost btn-sm" onclick="markCheckin()">Keep current</button></div>';
+    } else if (due) {
+      h += '<div class="confirm-row"><button class="btn btn-ghost btn-sm" onclick="markCheckin()">Mark check-in done</button></div>';
+    }
+  }
+  const hist = (p.checkins || []).slice(-5).reverse();
+  if (hist.length) h += '<div class="mini-label" style="margin-top:1rem;">History</div>' + hist.map(x =>
+    '<div class="hist-row"><span>' + fmtShort(x.date) + '</span><span>' + escH(x.note) + '</span><span>' + (x.kcal ? x.kcal.toLocaleString() + ' kcal' : '') + '</span></div>').join('');
+  h += '<div class="note-line" id="ck-msg" style="margin-top:0.5rem;"></div>';
+  card.innerHTML = h;
+}
+async function applyCheckin() {
+  const ck = window._ck, uid = currentUser, t = todayStr();
+  if (!ck || ck.status !== 'adjust') return;
+  const p = profiles[uid] = profiles[uid] || {};
+  const macroTargets = Object.assign({}, p.macroTargets || {}, { carbs: ck.newCarbs });
+  const entry = { date: t, kcal: ck.newKcal, carbs: ck.newCarbs, change: ck.change, note: (ck.change > 0 ? '+' : '') + ck.change + ' kcal (' + (ck.actual > 0 ? '+' : '') + ck.actual.toFixed(2) + ' kg/wk)' };
+  await db.collection('profiles').doc(uid).set({ calorieTarget: ck.newKcal, macroTargets, lastCheckin: t,
+    checkins: firebase.firestore.FieldValue.arrayUnion(entry) }, { merge: true });
+  p.calorieTarget = ck.newKcal; p.macroTargets = macroTargets; p.lastCheckin = t; p.checkins = (p.checkins || []).concat(entry);
+  loadCalTarget(); loadMacroTargets(); refreshSmart();
+  await renderCheckin();
+  flash(document.getElementById('ck-msg'), 'New targets applied.');
+}
+async function markCheckin() {
+  const uid = currentUser, t = todayStr(), ck = window._ck || {};
+  const entry = { date: t, kcal: ck.base || null, note: 'No change' };
+  await db.collection('profiles').doc(uid).set({ lastCheckin: t, checkins: firebase.firestore.FieldValue.arrayUnion(entry) }, { merge: true });
+  const p = profiles[uid] = profiles[uid] || {};
+  p.lastCheckin = t; p.checkins = (p.checkins || []).concat(entry);
+  renderCheckin();
+}
+
+// ── Race ───────────────────────────────────────
+function raceWeek(race, date) {
+  if (!race?.week1) return null;
+  return Math.floor((new Date(date + 'T12:00:00') - new Date(race.week1 + 'T12:00:00')) / 604800000) + 1;
+}
+function racePhase(race, date) {
+  let cur = null;
+  (race?.phases || []).forEach(ph => { if (date >= ph.start) cur = ph; });
+  return cur;
+}
+function autoPhases(race) {
+  const taper = shiftDateStr(race.date, -13), peak = shiftDateStr(taper, -42), build = shiftDateStr(peak, -84);
+  const w1 = race.week1 || mondayOf(todayStr());
+  const ph = [{ name: 'Base', start: w1 }];
+  if (build > w1) ph.push({ name: 'Build', start: build });
+  if (peak > w1) ph.push({ name: 'Peak', start: peak });
+  ph.push({ name: 'Taper', start: taper });
+  return ph;
+}
+function daysTo(date) { return Math.round((new Date(date + 'T12:00:00') - new Date(todayStr() + 'T12:00:00')) / 86400000); }
+function raceContext(p) {
+  const r = p?.race;
+  if (!r || !r.date) return null;
+  const t = todayStr(), w = raceWeek(r, t);
+  return { name: r.name, date: r.date, days_to_go: daysTo(r.date), goal_time: r.goalSec ? fmtDur(r.goalSec) : null,
+    goal_pace_per_km: (r.goalSec && r.distanceKm) ? fmtPace(r.goalSec / r.distanceKm) : null,
+    phase: racePhase(r, t)?.name || null, plan_week: w, this_week_plan: (r.plan || {})[w] || null,
+    zones_sec_per_km: r.zones || null };
+}
+const RUN_SLOT = { easy: ['easy'], tempo: ['tempo', 'intervals'], long: ['long', 'race'] };
+async function renderRace() {
+  const box = document.getElementById('race-content');
+  const uid = currentUser, p = profiles[uid] || {}, r = p.race;
+  if (!r || !r.date) {
+    box.innerHTML = '<div class="trends-header"><h2>Race</h2></div><div class="card"><div class="note-line">No race set. Add one in <b>Settings → Race</b>, or import your Hybrid Program file there to bring in the full plan and your run history.</div>' +
+      '<button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="openSettings()">Open settings</button></div>';
+    return;
+  }
+  box.innerHTML = '<div class="note-line" style="padding:1.25rem 0;">Loading…</div>';
+  const t = todayStr(), wk = raceWeek(r, t);
+  const from = r.week1 && r.week1 > shiftDateStr(t, -84) ? r.week1 : mondayOf(shiftDateStr(t, -77));
+  const map = await loadDaysBetween(uid, from, t);
+  if (uid !== currentUser) return;
+  const runs = Object.keys(map).sort().filter(d => map[d].run?.km > 0).map(d => Object.assign({ date: d }, map[d].run));
+  const phases = r.phases && r.phases.length ? r.phases : autoPhases(r);
+  const cur = racePhase(Object.assign({}, r, { phases }), t);
+  // Phase bar
+  const ends = phases.map((ph, i) => phases[i + 1] ? phases[i + 1].start : shiftDateStr(r.date, 1));
+  const lens = phases.map((ph, i) => Math.max(1, daysTo(ends[i]) - daysTo(ph.start)));
+  const total = lens.reduce((a, b) => a + b, 0);
+  const segs = phases.map((ph, i) => '<div class="phase-seg ' + (ph === cur ? 'now' : (ends[i] <= t ? 'done' : '')) + '" style="flex:' + lens[i] / total + '"></div>').join('');
+  const names = phases.map((ph, i) => '<span class="' + (ph === cur ? 'now' : '') + '" style="flex:' + lens[i] / total + '">' + escH(ph.name) + '</span>').join('');
+  // This week plan vs done
+  const wkStart = r.week1 ? shiftDateStr(r.week1, (wk - 1) * 7) : mondayOf(t);
+  const wkRuns = runs.filter(x => x.date >= wkStart && x.date <= shiftDateStr(wkStart, 6));
+  const plan = (r.plan || {})[wk], next = (r.plan || {})[wk + 1];
+  const slotRow = (slot, label) => {
+    const done = wkRuns.find(x => RUN_SLOT[slot].includes(x.type));
+    const planned = plan ? plan[slot] : null;
+    if (!planned && !done) return '';
+    return '<div class="plan-row"><span class="t">' + label + '</span><span class="d">' + escH(planned || '—') + '</span><span class="s">' +
+      (done ? '<span class="st-good">✓ ' + done.km.toFixed(1) + ' km' + (done.sec ? ' · ' + fmtPace(done.sec / done.km) : '') + '</span>' : '<span style="color:var(--muted)">to do</span>') + '</span></div>';
+  };
+  // Stats
+  const last28 = runs.filter(x => x.date > shiftDateStr(t, -28));
+  const km28 = last28.reduce((a, x) => a + x.km, 0);
+  const longest = runs.reduce((m, x) => Math.max(m, x.km), 0);
+  const easyHR = avgOf(last28.filter(x => x.type === 'easy' && x.hr).map(x => x.hr));
+  const goalPace = r.goalSec && r.distanceKm ? r.goalSec / r.distanceKm : null;
+  const z = r.zones || {};
+  const zoneRow = (label, band) => band ? '<div class="plan-row"><span class="t">' + label + '</span><span class="d">' + fmtPace(band[0]) + '–' + fmtPace(band[1]) + ' /km</span><span class="s"></span></div>' : '';
+  let h = '<div class="race-hero"><div class="race-days">' + Math.max(0, daysTo(r.date)) + '</div><div class="race-sub">days to go</div>' +
+    '<div class="race-name">' + escH(r.name || 'Race') + '</div><div class="race-sub" style="margin-top:2px;">' + fmtDate(r.date) +
+    (r.goalSec ? ' · goal ' + fmtDur(r.goalSec) + (goalPace ? ' (' + fmtPace(goalPace) + '/km)' : '') : '') + '</div></div>' +
+    '<div class="phase-bar">' + segs + '</div><div class="phase-names">' + names + '</div>' +
+    '<div class="sec-label" style="margin-top:1.25rem;">This week' + (wk ? ' · week ' + wk : '') + (cur ? ' · ' + escH(cur.name) : '') + '</div>' +
+    '<div class="card" style="margin-bottom:1rem;">' +
+    (plan && plan.flag ? '<div class="zone-tag st-warn" style="margin-bottom:6px;">' + escH(plan.flag) + ' week</div>' : '') +
+    (slotRow('easy', 'Easy') + slotRow('tempo', 'Tempo') + slotRow('long', 'Long') ||
+      '<div class="note-line">No plan for this week. Logged runs still show below.</div>') +
+    (next ? '<div class="note-line" style="margin-top:0.75rem;">Next week' + (next.flag ? ' (' + escH(next.flag) + ')' : '') + ': ' + escH([next.easy, next.tempo, next.long].filter(Boolean).join(' · ')) + '</div>' : '') +
+    '</div>' +
+    '<div class="stat3" style="margin-bottom:1rem;">' +
+    '<div class="stat-box"><div class="v">' + km28.toFixed(1) + '</div><div class="k">km, 4 wks</div></div>' +
+    '<div class="stat-box"><div class="v">' + (longest ? longest.toFixed(1) : '—') + '</div><div class="k">Longest km</div></div>' +
+    '<div class="stat-box"><div class="v">' + (easyHR ? Math.round(easyHR) : '—') + '</div><div class="k">Easy HR</div></div></div>' +
+    '<div class="chart-card"><div class="chart-title">Kilometres per week</div><div class="chart-wrap" style="height:150px;"><canvas id="ch-race-km"></canvas></div></div>' +
+    '<div class="chart-card"><div class="chart-title">Long run (km)</div><div class="chart-wrap" style="height:150px;"><canvas id="ch-race-long"></canvas></div></div>' +
+    '<div class="chart-card"><div class="chart-title">Easy runs: pace and heart rate</div><div class="chart-wrap" style="height:170px;"><canvas id="ch-race-pace"></canvas></div>' +
+    '<div class="note-line" style="margin-top:0.5rem;">Same pace at a lower heart rate means your aerobic base is improving.</div></div>' +
+    ((z.easy || z.tempo || z.hm || goalPace) ? '<div class="sec-label">Pace zones</div><div class="card" style="margin-bottom:1rem;">' +
+      zoneRow('Easy', z.easy) + zoneRow('Tempo', z.tempo) + zoneRow('HM', z.hm) +
+      (goalPace ? '<div class="plan-row"><span class="t">Goal</span><span class="d">' + fmtPace(goalPace) + ' /km</span><span class="s"></span></div>' : '') + '</div>' : '') +
+    '<div class="sec-label">Recent runs</div><div class="card" style="margin-bottom:1.5rem;">' +
+    (runs.length ? runs.slice(-10).reverse().map(x => {
+      const pc = x.sec ? x.sec / x.km : null, zc = pc ? zoneCheck(x.type, pc) : null;
+      return '<div class="run-list-row"><span>' + fmtShort(x.date) + '</span><span class="zone-tag" style="color:var(--sub)">' + escH(x.type) + '</span><span>' +
+        x.km.toFixed(2) + ' km' + (pc ? ' · ' + fmtPace(pc) + '/km' : '') + (x.hr ? ' · ' + x.hr + ' bpm' : '') + '</span><span class="zone-tag ' + (zc ? zc.cls : '') + '">' +
+        (zc ? (zc.txt.startsWith('in') ? 'in zone' : zc.txt.startsWith('quicker') ? 'quick' : 'slow') : '') + '</span></div>';
+    }).join('') : '<div class="note-line">No runs logged yet. Log them on the Training tab.</div>') + '</div>';
+  box.innerHTML = h;
+  // Charts by plan week (or calendar week without a plan)
+  const weekKey = d => r.week1 ? raceWeek(r, d) : mondayOf(d);
+  const keys = [];
+  for (let d = mondayOf(from); d <= t; d = shiftDateStr(d, 7)) keys.push(weekKey(d));
+  const kmBy = {}, longBy = {};
+  runs.forEach(x => { const k = weekKey(x.date); kmBy[k] = (kmBy[k] || 0) + x.km; longBy[k] = Math.max(longBy[k] || 0, x.km); });
+  const lab = keys.map(k => r.week1 ? 'Wk ' + k : fmtShort(k));
+  mkBar('ch-race-km', lab, [dsBar('km', keys.map(k => kmBy[k] ? Math.round(kmBy[k] * 10) / 10 : 0), '#B8955A')], ' km');
+  mkLine('ch-race-long', lab, [ds('Long run', keys.map(k => longBy[k] || null), '#C4C2BE', true)], ' km');
+  const easy = runs.filter(x => x.type === 'easy' && x.sec);
+  killChart('ch-race-pace');
+  charts['ch-race-pace'] = new Chart(document.getElementById('ch-race-pace'), {
+    type: 'line',
+    data: { labels: easy.map(x => fmtShort(x.date)), datasets: [
+      Object.assign(ds('Pace', easy.map(x => Math.round(x.sec / x.km)), '#C4C2BE', false), { yAxisID: 'y' }),
+      Object.assign(ds('HR', easy.map(x => x.hr || null), '#D46B6B', false), { yAxisID: 'y1', borderDash: [4, 4] }),
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: true, labels: { color: '#A8A5A0', boxWidth: 12 } },
+        tooltip: { callbacks: { label: c => c.dataset.label === 'Pace' ? 'Pace ' + fmtPace(c.parsed.y) + '/km' : 'HR ' + c.parsed.y + ' bpm' } } },
+      scales: { x: { grid: { color: '#181818' }, ticks: { maxTicksLimit: 7 } },
+        y: { reverse: true, grid: { color: '#181818' }, ticks: { callback: v => fmtPace(v) } },
+        y1: { position: 'right', grid: { display: false }, ticks: { callback: v => v } } } },
+  });
+}
+
+// ── Programme (your own split, RP-style set progression) ──
+let progConfirm = null;
+function parseProgram(text) {
+  const days = [];
+  let cur = null;
+  String(text || '').split('\n').forEach(line => {
+    const l = line.trim();
+    if (!l) return;
+    if (l.startsWith('#')) { cur = { name: l.replace(/^#+/, '').trim() || 'Session', ex: [] }; days.push(cur); return; }
+    const parts = l.split('|').map(s => s.trim());
+    if (!parts[0]) return;
+    if (!cur) { cur = { name: 'Session', ex: [] }; days.push(cur); }
+    const rr = (parts[3] || '').match(/(\d+)\s*[-–]\s*(\d+)/), one = parseInt(parts[3], 10);
+    cur.ex.push({ name: parts[0], muscle: ((parts[1] || 'other').toLowerCase().replace(/[^a-z0-9 \/-]/g, '').trim() || 'other'),
+      sets: clampN(parseInt(parts[2], 10) || 3, 1, 8), lo: rr ? +rr[1] : (one || 8), hi: rr ? +rr[2] : (one || 12) });
+  });
+  return days.filter(d => d.ex.length);
+}
+function progWeekOf(date) {
+  const p = profiles[currentUser] || {};
+  if (p.race?.week1) return raceWeek(p.race, date);
+  if (p.program?.start) return Math.floor((new Date(date + 'T12:00:00') - new Date(p.program.start + 'T12:00:00')) / 604800000) + 1;
+  return 1;
+}
+function isDeloadWeek(w) {
+  const p = profiles[currentUser] || {}, plan = p.race?.plan;
+  if (plan && Object.keys(plan).length) return (plan[w] || {}).flag === 'deload';
+  const sw = p.program?.startWeek || 1;
+  return w > sw && (w - sw + 1) % 6 === 0;
+}
+function setsFor(pr, d, i, w, depth = 0) {
+  const base = pr.days[d].ex[i].sets;
+  if (isDeloadWeek(w)) return Math.max(1, Math.round(base * 0.6));
+  const v = (pr.adj || {})['d' + d + '_e' + i + '_w' + w];
+  if (v != null) return v;
+  if (w <= (pr.startWeek || 1) || depth > 40 || isDeloadWeek(w - 1)) return base;
+  return setsFor(pr, d, i, w - 1, depth + 1);
+}
+function phaseCap(date) {
+  const ph = racePhase((profiles[currentUser] || {}).race, date)?.name;
+  return (ph === 'Peak' || ph === 'Taper') ? 0 : 1;
+}
+function fbDelta(f, cap) {
+  if (!f || !f.rec || !f.pump || !f.load) return null;
+  let d;
+  if (f.rec === 'late') d = -1;
+  else if (f.load === 'hard') d = 0;
+  else { d = f.rec === 'early' ? (f.pump === 'high' ? 1 : 2) : (f.pump === 'low' ? 1 : 0); if (f.load === 'easy') d += 1; }
+  return clampN(d, -1, cap);
+}
+const FB_OPTS = {
+  rec:  [['early', 'Early'], ['ontime', 'On time'], ['late', 'Sore']],
+  pump: [['low', 'Low'], ['mod', 'Med'], ['high', 'High']],
+  load: [['easy', 'Easy'], ['ok', 'Right'], ['hard', 'Hard']],
+};
+function renderProgram() {
+  const card = document.getElementById('prog-card');
+  if (!card) return;
+  const p = profiles[currentUser] || {}, pr = p.program;
+  if (!pr || !pr.days || !pr.days.length) {
+    card.innerHTML = '<div class="note-line">No programme yet. Add your sessions in <b>Settings → Programme</b>, or import your Hybrid Program file there.</div>' +
+      '<button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="openSettings()">Open settings</button>';
+    return;
+  }
+  const w = progWeekOf(currentDate), dl = isDeloadWeek(w), ph = racePhase(p.race, currentDate)?.name;
+  const day = (dayData[currentUser] || {})[currentDate] || {}, pd = day.programDay, fbAll = day.muscleFb || {};
+  const advice = dl ? 'Deload: about 60% of your usual sets, same or slightly lighter loads, nothing to failure.'
+    : (ph === 'Build' || ph === 'Peak') ? 'Strength is maintenance-lean in ' + ph + ': keep the loads, stop most sets 1–2 reps short of failure.'
+    : 'Most sets 1–3 reps short of failure. The last set of isolation work can go to failure.';
+  let h = '<div class="smart-head"><span class="smart-title">Week ' + w + (ph ? ' · ' + escH(ph) : '') + '</span><span class="smart-load">' + (dl ? 'Deload' : 'Working week') + '</span></div>' +
+    '<div class="note-line">' + advice + '</div><div class="prog-days">' +
+    pr.days.map((d, i) => '<button class="prog-day" onclick="loadProgramDay(' + i + ')"><span>' + escH(d.name) + '</span><small>' +
+      d.ex.reduce((a, e, j) => a + setsFor(pr, i, j, w), 0) + ' sets' + (pd && pd.d === i ? ' · loaded' : '') + '</small></button>').join('') + '</div>';
+  if (progConfirm != null) {
+    h += '<div class="confirm-row"><span class="note-line">Replace today\'s session with ' + escH(pr.days[progConfirm].name) + '?</span>' +
+      '<button class="btn btn-primary btn-sm" onclick="loadProgramDay(' + progConfirm + ', true)">Replace</button>' +
+      '<button class="btn btn-ghost btn-sm" onclick="progConfirm=null;renderProgram()">Cancel</button></div>';
+  }
+  if (pd && pr.days[pd.d]) {
+    const sess = pr.days[pd.d];
+    if (dl || isDeloadWeek(pd.w + 1)) {
+      h += '<div class="note-line" style="margin-top:0.75rem;">No feedback needed ' + (dl ? 'in a deload week' : 'before a deload') + '. Sets reset to your base numbers after the deload.</div>';
+    } else {
+      const muscles = [...new Set(sess.ex.map(e => e.muscle))];
+      const cap = phaseCap(currentDate);
+      h += '<div class="mini-label" style="margin-top:1rem;">Rate each muscle after the session <span>Recovered = how it felt coming in</span></div>';
+      muscles.forEach(m => {
+        const f = fbAll[m] || {};
+        const i = sess.ex.findIndex(e => e.muscle === m);
+        const now = setsFor(pr, pd.d, i, pd.w), dlt = fbDelta(f, cap);
+        const nxt = dlt == null ? null : clampN(now + dlt, 1, 8);
+        h += '<div class="fb-muscle"><div class="smart-head" style="margin-bottom:0.25rem;"><h4>' + escH(m) + '</h4><span class="note-line">' +
+          (nxt == null ? '' : escH(sess.ex[i].name) + ': ' + now + ' → <b>' + nxt + '</b>') + '</span></div>' +
+          Object.entries(FB_OPTS).map(([k, opts]) => '<div class="fb-row"><span>' + ({ rec: 'Recovered', pump: 'Pump', load: 'Workload' })[k] + '</span><div class="chips">' +
+            opts.map(([v, l]) => '<button type="button" class="chip' + (f[k] === v ? ' on' : '') + '" onclick="setFb(\'' + m + '\',\'' + k + '\',\'' + v + '\')">' + l + '</button>').join('') + '</div></div>').join('') +
+          '</div>';
+      });
+      if (cap === 0) h += '<div class="note-line" style="margin-top:0.75rem;">' + escH(ph) + ' phase: feedback can hold or cut sets but won\'t add them.</div>';
+    }
+  }
+  card.innerHTML = h;
+}
+function loadProgramDay(d, force) {
+  const pr = (profiles[currentUser] || {}).program;
+  if (!pr) return;
+  const has = getWorkoutGroups().some(g => g.exercises.some(e => e.exercise));
+  if (has && !force) { progConfirm = d; renderProgram(); return; }
+  progConfirm = null;
+  const w = progWeekOf(currentDate);
+  const c = document.getElementById('workout-groups');
+  c.innerHTML = '';
+  pr.days[d].ex.forEach((ex, i) => {
+    addWorkoutGroup('single', [{ exercise: ex.name, sets: String(setsFor(pr, d, i, w)), weight: '', reps: '' }]);
+    const rows = c.querySelectorAll('.workout-row'), rep = rows[rows.length - 1]?.querySelector('.ex-reps');
+    if (rep) rep.placeholder = ex.lo + '–' + ex.hi;
+  });
+  saveActivity();
+  const cache = (dayData[currentUser] = dayData[currentUser] || {});
+  cache[currentDate] = Object.assign({}, cache[currentDate], { programDay: { d, w } });
+  patchDay({ programDay: { d, w } }).catch(e => console.error(e));
+  renderProgram();
+}
+async function setFb(muscle, key, val) {
+  const cache = (dayData[currentUser] = dayData[currentUser] || {});
+  const day = cache[currentDate] = Object.assign({}, cache[currentDate]);
+  const fb = Object.assign({}, day.muscleFb || {});
+  const f = Object.assign({}, fb[muscle] || {});
+  f[key] = f[key] === val ? null : val;
+  fb[muscle] = f;
+  day.muscleFb = fb;
+  renderProgram();
+  await patchDay({ muscleFb: fb });
+  const p = profiles[currentUser], pr = p.program, pd = day.programDay;
+  if (!pr || !pd) return;
+  const nw = pd.w + 1;
+  if (isDeloadWeek(pd.w) || isDeloadWeek(nw)) return;
+  const i = pr.days[pd.d].ex.findIndex(e => e.muscle === muscle);
+  if (i < 0) return;
+  const k = 'd' + pd.d + '_e' + i + '_w' + nw, dlt = fbDelta(f, phaseCap(currentDate));
+  pr.adj = pr.adj || {};
+  if (dlt == null) {
+    if (pr.adj[k] == null) return;
+    delete pr.adj[k];
+    await db.collection('profiles').doc(currentUser).set({ program: { adj: { [k]: firebase.firestore.FieldValue.delete() } } }, { merge: true });
+  } else {
+    const nv = clampN(setsFor(pr, pd.d, i, pd.w) + dlt, 1, 8);
+    pr.adj[k] = nv;
+    await db.collection('profiles').doc(currentUser).set({ program: { adj: { [k]: nv } } }, { merge: true });
+  }
+}
+
+// ── Settings: rate, race, programme, import/export ──
+function fillExtraSettings() {
+  const p = profiles[currentUser] || {}, r = p.race || {};
+  const sel = document.getElementById('set-rate');
+  sel.options[0].textContent = 'Use goal default (' + (GOAL_WEIGHT_RATE[p.goal] || 0) + ')';
+  sel.value = (p.targetRate === undefined || p.targetRate === null) ? '' : String(p.targetRate);
+  document.getElementById('set-race-name').value = r.name || '';
+  document.getElementById('set-race-date').value = r.date || '';
+  document.getElementById('set-race-goal').value = r.goalSec ? fmtDur(r.goalSec) : '';
+  document.getElementById('set-race-km').value   = r.distanceKm || '';
+  document.getElementById('set-race-w1').value   = r.week1 || '';
+  document.getElementById('set-program').value   = p.program?.text || '';
+  document.getElementById('set-program-msg').textContent = '';
+}
+async function saveRate() {
+  const v = document.getElementById('set-rate').value;
+  const val = v === '' ? null : Number(v);
+  profiles[currentUser] = profiles[currentUser] || {};
+  profiles[currentUser].targetRate = val;
+  await db.collection('profiles').doc(currentUser).set({ targetRate: val === null ? firebase.firestore.FieldValue.delete() : val }, { merge: true });
+}
+async function saveRaceSettings() {
+  const p = profiles[currentUser] = profiles[currentUser] || {};
+  const date = document.getElementById('set-race-date').value;
+  const msg = document.getElementById('set-program-msg');
+  if (!date) { alert('Add the race date.'); return; }
+  const race = Object.assign({}, p.race || {}, {
+    name: document.getElementById('set-race-name').value.trim() || 'Race',
+    date,
+    goalSec: parseDur(document.getElementById('set-race-goal').value) || null,
+    distanceKm: parseFloat(document.getElementById('set-race-km').value) || 21.1,
+    week1: document.getElementById('set-race-w1').value || p.race?.week1 || mondayOf(todayStr()),
+  });
+  if (!race.phases || !race.phases.length) race.phases = autoPhases(race);
+  await db.collection('profiles').doc(currentUser).set({ race }, { merge: true });
+  p.race = race;
+  closeSettings();
+  showView('race');
+}
+async function saveProgramText() {
+  const text = document.getElementById('set-program').value;
+  const days = parseProgram(text), msg = document.getElementById('set-program-msg');
+  if (!days.length) { msg.textContent = 'Nothing to save. Start each session with a # heading, then one exercise per line.'; return; }
+  const p = profiles[currentUser] = profiles[currentUser] || {};
+  const start = mondayOf(todayStr());
+  const program = { text, days, adj: {}, start };
+  program.startWeek = p.race?.week1 ? raceWeek(p.race, todayStr()) : 1;
+  await db.collection('profiles').doc(currentUser).update({ program });
+  p.program = program;
+  msg.textContent = 'Saved: ' + days.length + ' sessions, ' + days.reduce((a, d) => a + d.ex.length, 0) + ' exercises.';
+  renderProgram();
+}
+async function importFile(input) {
+  const f = input.files && input.files[0], msg = document.getElementById('set-import-msg');
+  if (!f) return;
+  msg.textContent = 'Reading…';
+  try {
+    const o = JSON.parse(await f.text());
+    if (o.app !== 'native-muscle' || o.kind !== 'import') throw new Error('This file isn\'t a Native Muscle import file.');
+    const uid = currentUser, p = profiles[uid] = profiles[uid] || {}, prof = {};
+    if (o.profile?.race) prof.race = o.profile.race;
+    let programAdded = false;
+    if (o.profile?.programText && !(p.program?.days?.length)) {
+      const days = parseProgram(o.profile.programText);
+      if (days.length) {
+        const race = prof.race || p.race;
+        prof.program = { text: o.profile.programText, days, adj: {}, start: mondayOf(todayStr()),
+          startWeek: race?.week1 ? raceWeek(race, todayStr()) : 1 };
+        programAdded = true;
+      }
+    }
+    if (Object.keys(prof).length) { await db.collection('profiles').doc(uid).update(prof); Object.assign(p, prof); }
+    const dates = Object.keys(o.days || {}).sort();
+    let added = 0, kept = 0;
+    if (dates.length) {
+      msg.textContent = 'Checking ' + dates.length + ' days…';
+      const existing = await loadDaysBetween(uid, dates[0], dates[dates.length - 1]);
+      const batch = db.batch();
+      dates.forEach(d => {
+        const inc = o.days[d] || {}, ex = existing[d] || {}, patch = {};
+        ['run', 'weight', 'nutrition'].forEach(k => {
+          if (inc[k] == null) return;
+          const empty = ex[k] == null || (k === 'nutrition' && !ex[k].kcal);
+          if (empty) { patch[k] = inc[k]; added++; } else kept++;
+        });
+        if (Object.keys(patch).length) batch.set(db.collection('logs').doc(uid).collection('days').doc(d), patch, { merge: true });
+      });
+      await batch.commit();
+    }
+    msg.textContent = 'Imported ' + added + ' entries' + (kept ? ' (kept ' + kept + ' you had already logged)' : '') + '.' +
+      (prof.race ? ' Race plan added.' : '') + (programAdded ? ' Programme added.' : (o.profile?.programText ? ' Your existing programme was kept.' : ''));
+    input.value = '';
+    fillExtraSettings();
+    await loadToday();
+    renderProgram();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = 'Import failed: ' + e.message;
+  }
+}
+async function exportData() {
+  const uid = currentUser;
+  const snap = await db.collection('logs').doc(uid).collection('days').get();
+  const days = {};
+  snap.forEach(d => { days[d.id] = d.data(); });
+  const out = { app: 'native-muscle', kind: 'export', user: profiles[uid]?.name || uid, exported: new Date().toISOString(), profile: profiles[uid] || {}, days };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+  a.download = 'native-muscle-' + String(profiles[uid]?.name || uid).toLowerCase().replace(/\W+/g, '-') + '-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 // ── Boot ───────────────────────────────────────
