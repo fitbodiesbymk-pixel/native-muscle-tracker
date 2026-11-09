@@ -2945,6 +2945,35 @@ function nextKind(w, date) {
   return null;
 }
 
+const PLAN_DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+const PLAN_DOW_LABEL = { sun: 'Sunday', mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday' };
+const PLAN_KIND_LABEL = { hard: 'Hard', prelong: 'Pre-long', moderate: 'Moderate', rest: 'Rest' };
+
+// Fixed weekly plan (profiles/{uid}.dayPlan): protein and fat are fixed, carbs follow the day type.
+// Deload weeks drop the listed weekdays to moderate; from satBoost.from a hard Saturday gets extra carbs.
+function planTargets(p, date, actual, nk) {
+  const dp = p.dayPlan;
+  const dow = PLAN_DOW[new Date(date + 'T12:00:00Z').getUTCDay()];
+  let kind = (dp.week || {})[dow] || 'moderate';
+  const reasons = [{ t: PLAN_DOW_LABEL[dow] + ' in your usual week', v: PLAN_KIND_LABEL[kind], dir: 'up' }];
+  const dl = (dp.deloads || []).find(r => date >= r.from && date <= r.to);
+  if (dl && (dp.deloadDays || []).includes(dow) && kind !== 'moderate' && kind !== 'rest') {
+    kind = 'moderate';
+    reasons.push({ t: 'Deload week: ' + PLAN_DOW_LABEL[dow] + ' drops to moderate', v: 'Moderate', dir: 'down' });
+  }
+  let carbs = (dp.carbs || {})[kind] || (p.macroTargets || {}).carbs || 0;
+  if (!dl && dow === 'sat' && kind === 'hard' && dp.satBoost && date >= dp.satBoost.from) {
+    carbs = dp.satBoost.carbs;
+    reasons.push({ t: 'Long run 15 km+ (Week 22 onward)', v: carbs + ' g carbs', dir: 'up' });
+  }
+  const protein = dp.protein || (p.macroTargets || {}).protein || 0;
+  const fat = dp.fat || (p.macroTargets || {}).fat || 0;
+  const kcal = Math.round((protein * 4 + carbs * 4 + fat * 9) / 5) * 5;
+  reasons.push({ t: 'Protein ' + protein + ' g and fat ' + fat + ' g fixed every day', v: 'fixed', dir: 'up' });
+  if (actual.total > 0) reasons.push({ t: 'Logged so far: ' + actual.parts.map(x => x.label).join(' + '), v: 'load ' + actual.total, dir: 'up' });
+  return { score: actual.total, level: PLAN_KIND_LABEL[kind], title: PLAN_KIND_LABEL[kind] + ' day · plan', carbs, protein, fat, kcal, reasons, nextKind: nk };
+}
+
 function computeSmart(uid, date) {
   const p = profiles[uid] || {};
   const base = p.macroTargets || {};
@@ -2953,6 +2982,7 @@ function computeSmart(uid, date) {
   const d = w[date] || {};
   const act = d.activity || {};
   const actual = activityScore(act.steps, act.cardio, act.training || [], d.run);
+  if (p.dayPlan) return planTargets(p, date, actual, nextKind(w, date));
   let score = actual.total, planNote = null;
   if (date >= todayStr()) {
     const plan = plannedToday(w, date);
@@ -3020,7 +3050,7 @@ async function refreshSmart() {
     window._smart = r;
     if (!r) { card.style.display = 'none'; updateCalTotal(); return; }
     card.style.display = 'block';
-    document.getElementById('smart-load').textContent = r.level + ' load · ' + r.score;
+    document.getElementById('smart-load').textContent = r.title || (r.level + ' load · ' + r.score);
     document.getElementById('smart-chips').innerHTML = [
       [r.kcal.toLocaleString(), 'kcal'], [r.protein + 'g', 'Protein'], [r.carbs + 'g', 'Carbs'], [r.fat + 'g', 'Fat'],
     ].map(([v, k]) => '<div class="smart-chip"><div class="smart-chip-val">' + v + '</div><div class="smart-chip-key">' + k + '</div></div>').join('');
