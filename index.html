@@ -675,6 +675,19 @@
       font-size: 0.8125rem; color: var(--sub); line-height: 1.4;
     }
 
+    /* ── Waist strip ── */
+    .waist-strip {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1rem;
+    }
+    .waist-strip label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.875rem; font-weight: 700;
+      color: var(--sub); text-transform: uppercase; letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
     /* ── Rate badge ── */
     .rate-badge {
       display: flex; align-items: center; justify-content: space-between;
@@ -1036,6 +1049,15 @@
       <span class="weight-saved" id="w-saved" style="display:none;">✓ Saved</span>
     </div>
 
+    <!-- Waist -->
+    <div class="waist-strip">
+      <label>Waist</label>
+      <input type="number" id="waist-input" class="weight-input" step="0.1" placeholder="—">
+      <span class="weight-unit">cm</span>
+      <button class="btn btn-ghost btn-sm" onclick="saveWaist()" style="margin-left:auto;">Save</button>
+      <span class="weight-saved" id="waist-saved" style="display:none;">✓ Saved</span>
+    </div>
+
     <!-- Day Type (auto-classified) -->
     <div class="day-type-wrap">
       <div class="day-type-pill dtp-rest" id="day-type-pill" onclick="toggleDayTypeOverride()">
@@ -1334,6 +1356,11 @@
       <div class="chart-wrap"><canvas id="ch-weight"></canvas></div>
     </div>
     <div id="weight-rate-badge" class="rate-badge" style="display:none;"></div>
+    <div class="chart-card" id="waist-chart-card">
+      <div class="chart-title">Waist (cm)</div>
+      <div id="waist-chart-empty" class="note-line" style="display:none;padding-bottom:0.5rem;">Log your waist on the Today tab — it'll appear here.</div>
+      <div class="chart-wrap" id="waist-chart-wrap"><canvas id="ch-waist"></canvas></div>
+    </div>
     <div class="chart-card">
       <div class="chart-title">Daily calories (kcal)</div>
       <div class="chart-wrap"><canvas id="ch-cals"></canvas></div>
@@ -1347,16 +1374,29 @@
       <div class="chart-wrap"><canvas id="ch-macros"></canvas></div>
     </div>
     <div class="chart-card" id="photo-card">
-      <div class="chart-title">Physique check-ins</div>
-      <button type="button" id="ci-open" class="range-btn" style="margin:0.25rem 0 0.75rem;" onclick="toggleCheckinForm()">+ Add check-in</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <div class="chart-title" style="margin:0;">Physique check-ins</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="ci-open" class="range-btn" onclick="toggleCheckinForm()">+ Add check-in</button>
+          <button type="button" id="ci-compare-toggle" class="range-btn" style="display:none;" onclick="togglePhotoCompare()">Compare</button>
+        </div>
+      </div>
+      <div id="ci-compare" style="display:none;margin-bottom:1rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0.75rem;">
+          <select id="ci-cmp-a" class="form-select" style="font-size:0.875rem;" onchange="renderCompare()"><option value="">First date</option></select>
+          <select id="ci-cmp-b" class="form-select" style="font-size:0.875rem;" onchange="renderCompare()"><option value="">Second date</option></select>
+        </div>
+        <div id="ci-compare-grid"></div>
+      </div>
       <div id="ci-form" style="display:none;margin-bottom:1rem;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
           <label style="color:var(--sub);font-size:0.75rem;">Date<br><input type="date" id="ci-date" style="width:100%;"></label>
           <label style="color:var(--sub);font-size:0.75rem;">Weight (kg)<br><input type="number" step="0.1" id="ci-weight" style="width:100%;"></label>
         </div>
         <label style="color:var(--sub);font-size:0.75rem;display:block;margin-bottom:0.5rem;">Note (optional)<br><input type="text" id="ci-note" maxlength="80" style="width:100%;"></label>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-bottom:0.5rem;">
           <label style="color:var(--sub);font-size:0.75rem;">Front photo<br><input type="file" accept="image/*" id="ci-front" style="width:100%;"></label>
+          <label style="color:var(--sub);font-size:0.75rem;">Side photo<br><input type="file" accept="image/*" id="ci-side" style="width:100%;"></label>
           <label style="color:var(--sub);font-size:0.75rem;">Back photo<br><input type="file" accept="image/*" id="ci-back" style="width:100%;"></label>
         </div>
         <button type="button" id="ci-save" class="range-btn active" onclick="saveCheckin()">Save check-in</button>
@@ -1679,6 +1719,8 @@ async function loadToday() {
   updateDayHeader();
   document.getElementById('w-input').value  = '';
   document.getElementById('w-saved').style.display = 'none';
+  document.getElementById('waist-input').value = '';
+  document.getElementById('waist-saved').style.display = 'none';
   document.getElementById('act-steps').value    = '';
   document.getElementById('act-cardio').value   = '';
   document.getElementById('workout-groups').innerHTML = '';
@@ -1712,6 +1754,10 @@ function populateDay(data) {
   if (data.weight) {
     document.getElementById('w-input').value = data.weight;
     document.getElementById('w-saved').style.display = 'block';
+  }
+  if (data.waist) {
+    document.getElementById('waist-input').value = data.waist;
+    document.getElementById('waist-saved').style.display = 'block';
   }
   if (data.activity) {
     document.getElementById('act-steps').value    = data.activity.steps    || '';
@@ -1771,6 +1817,14 @@ async function saveWeight() {
   refreshSmart();
   document.getElementById('w-saved').style.display = 'block';
   setTimeout(() => { document.getElementById('w-saved').style.display = 'none'; }, 2000);
+}
+
+async function saveWaist() {
+  const val = parseFloat(document.getElementById('waist-input').value);
+  if (!val) return;
+  await patchDay({ waist: val });
+  document.getElementById('waist-saved').style.display = 'block';
+  setTimeout(() => { document.getElementById('waist-saved').style.display = 'none'; }, 2000);
 }
 
 function addWorkoutGroup(type, data = []) {
@@ -2181,14 +2235,31 @@ function computeVerdict(allDays, p) {
   const rate = avg1 - avg2;
   const fmt  = v => (v > 0 ? '+' : '') + v.toFixed(2) + ' kg/wk';
 
-  // Stall: weight flat for 14 days (both weeks < 0.1 kg movement) — waist condition added in Step 3
+  // Stall: weight flat for 14 days — also requires waist confirmation
   if (Math.abs(rate) < 0.1 && w3.length >= 3 && gr !== 0) {
     const prevRate = avg2 - avg(w3);
     if (Math.abs(prevRate) < 0.1) {
+      const wst1 = allDays.slice(-7).map(d => d.waist).filter(Boolean);
+      const wst2 = allDays.slice(-14, -7).map(d => d.waist).filter(Boolean);
+      if (wst1.length === 0 || wst2.length === 0) {
+        return {
+          status: 'check-waist',
+          headline: 'Weight flat',
+          reason: 'Weight flat for 14 days. Log your waist to confirm whether you\'re stalled.',
+        };
+      }
+      const waistRate = avg(wst1) - avg(wst2);
+      if (Math.abs(waistRate) < 0.3) {
+        return {
+          status: 'stalled',
+          headline: 'Stalled',
+          reason: 'Weight and waist both flat for 14 days. Check adherence and consistency before touching calories.',
+        };
+      }
       return {
-        status: 'stalled',
-        headline: 'Stalled',
-        reason: 'Weight flat for 14 days. Check adherence and consistency before touching calories.',
+        status: 'recomp',
+        headline: 'Recomposing',
+        reason: 'Weight flat but waist is ' + (waistRate < 0 ? 'shrinking' : 'growing') + '. Body recomp in progress — keep the plan.',
       };
     }
   }
@@ -2238,11 +2309,13 @@ async function renderVerdictCard() {
   if (v.status === 'no-data') { card.style.display = 'none'; return; }
 
   const palette = {
-    'on-track': '#6ab06a',
-    'too-fast': '#E8A838',
-    'stalled':  '#555',
-    'adjust':   '#C4C2BE',
-    'no-goal':  '#444',
+    'on-track':    '#6ab06a',
+    'too-fast':    '#E8A838',
+    'stalled':     '#555',
+    'check-waist': '#4A6B8A',
+    'recomp':      '#6B9FD4',
+    'adjust':      '#C4C2BE',
+    'no-goal':     '#444',
   };
   const color = palette[v.status] || '#444';
   card.style.display = '';
@@ -2289,6 +2362,17 @@ async function renderTrends() {
 
   mkWeightChart('ch-weight', labels, weights, rolling);
   renderWeightRateBadge(allDays);
+
+  // Waist chart
+  const allWaist   = allDays.map(d => d.waist || null);
+  const allWaistRolling = rollingAvg(allWaist, 7);
+  const waistVals  = allWaist.slice(-trendRange);
+  const waistRolling = allWaistRolling.slice(-trendRange);
+  const hasWaist = waistVals.some(v => v !== null);
+  document.getElementById('waist-chart-empty').style.display = hasWaist ? 'none' : '';
+  document.getElementById('waist-chart-wrap').style.display  = hasWaist ? '' : 'none';
+  if (hasWaist) mkWaistChart('ch-waist', labels, waistVals, waistRolling);
+  else killChart('ch-waist');
 
   const calories = days.map(d => d.nutrition?.kcal    || null);
   const steps    = days.map(d => d.activity?.steps    || null);
@@ -2364,6 +2448,49 @@ function mkWeightChart(id, labels, rawWeights, avgWeights) {
             label: ctx => ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(1) + ' kg' : '—'),
           },
         },
+      },
+      scales: {
+        x: { grid: { color: '#181818' }, ticks: { maxTicksLimit: 8 } },
+        y: { grid: { color: '#181818' } },
+      },
+    },
+  });
+}
+
+function mkWaistChart(id, labels, rawWaist, avgWaist) {
+  killChart(id);
+  const el = document.getElementById(id);
+  if (!el) return;
+  charts[id] = new Chart(el, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Logged',
+          data: rawWaist,
+          borderWidth: 0, showLine: false,
+          pointRadius: 4, pointHoverRadius: 5,
+          pointBackgroundColor: '#B8955A44',
+          pointBorderColor: '#B8955A88',
+          pointBorderWidth: 1, spanGaps: false,
+        },
+        {
+          label: 'Trend',
+          data: avgWaist,
+          borderColor: '#B8955A', backgroundColor: '#B8955A08',
+          fill: true, tension: 0.4, borderWidth: 2,
+          pointRadius: 0, pointHoverRadius: 4,
+          pointHoverBackgroundColor: '#B8955A', spanGaps: true,
+        },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, position: 'top', labels: { color: '#666', boxWidth: 10, padding: 12, font: { size: 11 } } },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(1) + ' cm' : '—') } },
       },
       scales: {
         x: { grid: { color: '#181818' }, ticks: { maxTicksLimit: 8 } },
@@ -2452,18 +2579,20 @@ async function saveCheckin() {
   const weight = parseFloat(document.getElementById('ci-weight').value);
   const note = document.getElementById('ci-note').value.trim();
   const fFile = document.getElementById('ci-front').files[0];
+  const sFile = document.getElementById('ci-side').files[0];
   const bFile = document.getElementById('ci-back').files[0];
   if (!date) { msg.textContent = 'Pick a date.'; return; }
-  if (!fFile && !bFile) { msg.textContent = 'Add at least one photo.'; return; }
+  if (!fFile && !sFile && !bFile) { msg.textContent = 'Add at least one photo.'; return; }
   btn.disabled = true; msg.textContent = 'Saving…';
   try {
     const doc = { date };
     if (weight) doc.weight = weight;
     if (note) doc.note = note;
     if (fFile) doc.front = await compressImage(fFile);
-    if (bFile) doc.back = await compressImage(bFile);
+    if (sFile) doc.side  = await compressImage(sFile);
+    if (bFile) doc.back  = await compressImage(bFile);
     await db.collection('logs').doc(currentUser).collection('photos').doc(date).set(doc, { merge: true });
-    ['ci-front', 'ci-back', 'ci-note'].forEach(id => { document.getElementById(id).value = ''; });
+    ['ci-front', 'ci-side', 'ci-back', 'ci-note'].forEach(id => { document.getElementById(id).value = ''; });
     msg.textContent = 'Saved.';
     await renderPhotos();
   } catch (e) {
@@ -2474,31 +2603,105 @@ async function saveCheckin() {
   }
 }
 
+let _photoItems = [];
+
 async function renderPhotos() {
   const list = document.getElementById('photo-list');
   const snap = await db.collection('logs').doc(currentUser).collection('photos').get();
-  const items = [];
-  snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-  items.sort((a, b) => (b.date || b.id).localeCompare(a.date || a.id));
+  _photoItems = [];
+  snap.forEach(d => _photoItems.push({ id: d.id, ...d.data() }));
+  _photoItems.sort((a, b) => (b.date || b.id).localeCompare(a.date || a.id));
+
+  // Populate compare selects
+  const selA = document.getElementById('ci-cmp-a');
+  const selB = document.getElementById('ci-cmp-b');
+  if (selA && selB) {
+    const aVal = selA.value, bVal = selB.value;
+    selA.innerHTML = '<option value="">First date</option>';
+    selB.innerHTML = '<option value="">Second date</option>';
+    _photoItems.forEach(it => {
+      const dt = it.date || it.id;
+      const lbl = fmtShort(dt) + (it.weight ? ' · ' + it.weight + ' kg' : '');
+      const optA = document.createElement('option');
+      const optB = document.createElement('option');
+      optA.value = optB.value = dt;
+      optA.textContent = optB.textContent = lbl;
+      selA.appendChild(optA);
+      selB.appendChild(optB);
+    });
+    if (aVal) selA.value = aVal;
+    if (bVal) selB.value = bVal;
+    const btn = document.getElementById('ci-compare-toggle');
+    if (btn) btn.style.display = _photoItems.length >= 2 ? '' : 'none';
+    if (document.getElementById('ci-compare').style.display !== 'none') renderCompare();
+  }
+
+  // Build photo list
   list.textContent = '';
-  items.forEach(it => {
+  _photoItems.forEach(it => {
     const dt = it.date || it.id;
     const head = document.createElement('div');
     head.style.cssText = 'color:var(--sub);font-size:0.8rem;margin:0.75rem 0 0.5rem;';
     head.textContent = fmtShort(dt) + (it.weight ? ' · ' + it.weight + ' kg' : '') + (it.note ? ' · ' + it.note : '');
+    const cols = [it.front, it.side, it.back].filter(Boolean).length;
     const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;';
-    [['front', it.front], ['back', it.back]].forEach(([label, src]) => {
+    grid.style.cssText = 'display:grid;grid-template-columns:' + (cols >= 3 ? '1fr 1fr 1fr' : '1fr 1fr') + ';gap:0.5rem;';
+    [['Front', it.front], ['Side', it.side], ['Back', it.back]].forEach(([label, src]) => {
       if (!src) return;
+      const wrap = document.createElement('div');
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'font-size:0.6875rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;';
+      lbl.textContent = label;
       const img = document.createElement('img');
       img.src = src;
-      img.alt = label + ' view, ' + dt;
+      img.alt = label + ' · ' + dt;
       img.style.cssText = 'width:100%;height:auto;border-radius:8px;border:1px solid var(--border);display:block;';
-      grid.appendChild(img);
+      wrap.appendChild(lbl);
+      wrap.appendChild(img);
+      grid.appendChild(wrap);
     });
     list.appendChild(head);
     list.appendChild(grid);
   });
+}
+
+function togglePhotoCompare() {
+  const el  = document.getElementById('ci-compare');
+  const btn = document.getElementById('ci-compare-toggle');
+  const isOpen = el.style.display !== 'none';
+  el.style.display = isOpen ? 'none' : '';
+  btn.textContent  = isOpen ? 'Compare' : 'Close compare';
+  if (!isOpen && _photoItems.length >= 2) {
+    document.getElementById('ci-cmp-a').value = _photoItems[_photoItems.length - 1].date || _photoItems[_photoItems.length - 1].id;
+    document.getElementById('ci-cmp-b').value = _photoItems[0].date || _photoItems[0].id;
+    renderCompare();
+  }
+}
+
+function renderCompare() {
+  const aVal = document.getElementById('ci-cmp-a').value;
+  const bVal = document.getElementById('ci-cmp-b').value;
+  const grid = document.getElementById('ci-compare-grid');
+  if (!grid) return;
+  if (!aVal && !bVal) { grid.innerHTML = ''; return; }
+  const side = (item) => {
+    if (!item) return '<div style="color:var(--muted);padding:1rem;text-align:center;font-size:0.8rem;">—</div>';
+    const dt = item.date || item.id;
+    let h = '<div style="font-size:0.75rem;color:var(--sub);margin-bottom:0.5rem;text-align:center;">' +
+      fmtShort(dt) + (item.weight ? '<br><span style="color:var(--text);font-weight:600;">' + item.weight + ' kg</span>' : '') + '</div>';
+    [['Front', item.front], ['Side', item.side], ['Back', item.back]].forEach(([lbl, src]) => {
+      if (!src) return;
+      h += '<div style="font-size:0.6875rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin:4px 0 2px;">' + lbl + '</div>';
+      h += '<img src="' + src + '" style="width:100%;height:auto;border-radius:8px;border:1px solid var(--border);display:block;margin-bottom:4px;" alt="' + lbl + '">';
+    });
+    return h;
+  };
+  const aItem = _photoItems.find(it => (it.date || it.id) === aVal);
+  const bItem = _photoItems.find(it => (it.date || it.id) === bVal);
+  grid.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<div>' + side(aItem) + '</div>' +
+    '<div>' + side(bItem) + '</div>' +
+    '</div>';
 }
 
 async function loadDayRange(uid, numDays) {
