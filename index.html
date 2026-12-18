@@ -657,6 +657,23 @@
     .pr-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* ── TRENDS VIEW ── */
+    /* ── Rate badge ── */
+    .rate-badge {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.625rem 0.875rem; margin-top: -0.5rem; margin-bottom: 0.75rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: none; border-radius: 0 0 10px 10px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 0.875rem;
+      letter-spacing: 0.03em;
+    }
+    .rate-badge .rb-label { color: var(--muted); text-transform: uppercase; font-size: 0.6875rem; letter-spacing: 0.08em; }
+    .rate-badge .rb-actual { font-size: 1rem; font-weight: 700; }
+    .rate-badge .rb-goal { color: var(--muted); font-size: 0.8125rem; }
+    .rate-badge .rb-on-track  { color: #6ab06a; }
+    .rate-badge .rb-fast      { color: #E8A838; }
+    .rate-badge .rb-slow      { color: var(--silver); }
+    .rate-badge .rb-no-data   { color: var(--muted); }
+
     .trends-header { padding: 1.25rem 0 0.75rem; }
     .trends-header h2 {
       font-family: 'Barlow Condensed', sans-serif;
@@ -1295,6 +1312,7 @@
       <div class="chart-title">Weight (kg)</div>
       <div class="chart-wrap"><canvas id="ch-weight"></canvas></div>
     </div>
+    <div id="weight-rate-badge" class="rate-badge" style="display:none;"></div>
     <div class="chart-card">
       <div class="chart-title">Daily calories (kcal)</div>
       <div class="chart-wrap"><canvas id="ch-cals"></canvas></div>
@@ -2148,16 +2166,29 @@ async function renderTrends() {
   document.getElementById('trends-name').textContent = profiles[currentUser]?.name || '';
   renderCheckin().catch(e => console.error('checkin', e));
 
-  const days = await loadDayRange(currentUser, trendRange);
-  const labels   = days.map(d => fmtShort(d.date));
-  const weights  = days.map(d => d.weight || null);
+  // Load extra days: 7 for rolling-avg warm-up, 14 minimum for rate badge
+  const loadN   = Math.max(trendRange + 7, 14);
+  const allDays = await loadDayRange(currentUser, loadN);
+
+  // Slice to display range
+  const days    = allDays.slice(-trendRange);
+  const labels  = days.map(d => fmtShort(d.date));
+
+  // Weight: rolling avg uses full allDays for warm-up, then slices
+  const allWeights = allDays.map(d => d.weight || null);
+  const allRolling = rollingAvg(allWeights, 7);
+  const weights    = allWeights.slice(-trendRange);
+  const rolling    = allRolling.slice(-trendRange);
+
+  mkWeightChart('ch-weight', labels, weights, rolling);
+  renderWeightRateBadge(allDays);
+
   const calories = days.map(d => d.nutrition?.kcal    || null);
   const steps    = days.map(d => d.activity?.steps    || null);
   const protein  = days.map(d => d.nutrition?.protein || null);
   const carbs    = days.map(d => d.nutrition?.carbs   || null);
   const fat      = days.map(d => d.nutrition?.fat     || null);
 
-  mkLine('ch-weight', labels, [ds('Weight', weights, '#C4C2BE', true)], ' kg');
   mkBar ('ch-cals',   labels, [dsBar('Calories', calories, '#B8955A')], ' kcal');
   mkBar ('ch-steps',  labels, [dsBar('Steps', steps, '#C4C2BE')], '');
   mkStackedBar('ch-macros', labels, [
@@ -2168,6 +2199,110 @@ async function renderTrends() {
   renderPhotos().catch(e => console.error('photos', e));
 }
 
+
+// ── Rolling average ────────────────────────────
+function rollingAvg(values, win = 7) {
+  return values.map((_, i) => {
+    const slice = values.slice(Math.max(0, i - win + 1), i + 1).filter(v => v !== null);
+    return slice.length ? slice.reduce((a, b) => a + b, 0) / slice.length : null;
+  });
+}
+
+function mkWeightChart(id, labels, rawWeights, avgWeights) {
+  killChart(id);
+  const el = document.getElementById(id);
+  if (!el) return;
+  charts[id] = new Chart(el, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Daily',
+          data: rawWeights,
+          borderWidth: 0,
+          showLine: false,
+          pointRadius: 4,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#C4C2BE44',
+          pointBorderColor: '#C4C2BE88',
+          pointBorderWidth: 1,
+          spanGaps: false,
+        },
+        {
+          label: '7-day avg',
+          data: avgWeights,
+          borderColor: '#E8E6E1',
+          backgroundColor: '#E8E6E108',
+          fill: true,
+          tension: 0.4,
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: '#E8E6E1',
+          spanGaps: true,
+        },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          display: true, position: 'top',
+          labels: { color: '#666', boxWidth: 10, padding: 12, font: { size: 11 } },
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(1) + ' kg' : '—'),
+          },
+        },
+      },
+      scales: {
+        x: { grid: { color: '#181818' }, ticks: { maxTicksLimit: 8 } },
+        y: { grid: { color: '#181818' } },
+      },
+    },
+  });
+}
+
+function renderWeightRateBadge(allDays) {
+  const badge = document.getElementById('weight-rate-badge');
+  if (!badge) return;
+  const p = profiles[currentUser] || {};
+  const gr = goalRate(p);
+
+  // Need at least 8 weigh-ins across last 14 days
+  const cur7  = allDays.slice(-7).map(d => d.weight).filter(Boolean);
+  const prev7 = allDays.slice(-14, -7).map(d => d.weight).filter(Boolean);
+  if (cur7.length < 3 || prev7.length < 3) {
+    badge.style.display = 'none';
+    return;
+  }
+  const avgCur  = cur7.reduce((a, b)  => a + b, 0) / cur7.length;
+  const avgPrev = prev7.reduce((a, b) => a + b, 0) / prev7.length;
+  const rate    = avgCur - avgPrev;
+
+  const sign   = rate > 0 ? '+' : '';
+  const rateStr = sign + rate.toFixed(2) + ' kg/wk';
+  const goalStr = gr ? (gr > 0 ? '+' : '') + gr.toFixed(2) + ' kg/wk goal' : 'no goal set';
+
+  let cls = 'rb-no-data';
+  if (gr !== 0) {
+    const diff = Math.abs(rate - gr);
+    if (diff < 0.1)      cls = 'rb-on-track';
+    else if (rate < gr)  cls = 'rb-slow';
+    else                 cls = 'rb-fast';
+  }
+
+  badge.style.display = '';
+  badge.innerHTML =
+    '<span class="rb-label">7-day avg trend</span>' +
+    '<span>' +
+      '<span class="rb-actual ' + cls + '">' + rateStr + '</span>' +
+      (gr ? '&ensp;<span class="rb-goal">vs ' + goalStr + '</span>' : '') +
+    '</span>';
+}
 
 function compressImage(file, maxDim = 720, quality = 0.62) {
   return new Promise((resolve, reject) => {
