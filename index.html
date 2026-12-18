@@ -1545,10 +1545,11 @@
     <div class="settings-hint" id="set-program-msg"></div>
 
     <div class="settings-section-label" style="margin-top:1.5rem;">Your data</div>
-    <label class="form-label" for="set-import">Import a file (e.g. your Hybrid Program history)</label>
+    <button class="btn btn-primary btn-full" id="export-btn" onclick="exportData()">Export backup (.json)</button>
+    <div class="settings-hint" style="margin-bottom:1rem;">Downloads everything — daily logs, waist measurements, photos and profile settings — as a single JSON file. Keep one copy somewhere safe.</div>
+    <label class="form-label" for="set-import">Restore from backup or import a Hybrid Program file</label>
     <input type="file" id="set-import" accept=".json,application/json" class="form-input" onchange="importFile(this)">
-    <div class="settings-hint" id="set-import-msg">Adds runs, weigh-ins and intake only on days where that field is empty. Nothing you've logged here is overwritten.</div>
-    <button class="btn btn-ghost btn-full" style="margin-top:10px;" onclick="exportData()">Export my data (.json)</button>
+    <div class="settings-hint" id="set-import-msg">Adds entries only where nothing is logged yet — nothing you have here is overwritten.</div>
   </div>
 </div>
 
@@ -4361,7 +4362,8 @@ async function importFile(input) {
   msg.textContent = 'Reading…';
   try {
     const o = JSON.parse(await f.text());
-    if (o.app !== 'native-muscle' || o.kind !== 'import') throw new Error('This file isn\'t a Native Muscle import file.');
+    if (o.app !== 'native-muscle' || (o.kind !== 'import' && o.kind !== 'export'))
+      throw new Error('This file isn\'t a Native Muscle backup file.');
     const uid = currentUser, p = profiles[uid] = profiles[uid] || {}, prof = {};
     if (o.profile?.race) prof.race = o.profile.race;
     let programAdded = false;
@@ -4375,6 +4377,8 @@ async function importFile(input) {
       }
     }
     if (Object.keys(prof).length) { await db.collection('profiles').doc(uid).update(prof); Object.assign(p, prof); }
+
+    // Days (run, weight, nutrition, waist)
     const dates = Object.keys(o.days || {}).sort();
     let added = 0, kept = 0;
     if (dates.length) {
@@ -4383,37 +4387,70 @@ async function importFile(input) {
       const batch = db.batch();
       dates.forEach(d => {
         const inc = o.days[d] || {}, ex = existing[d] || {}, patch = {};
-        ['run', 'weight', 'nutrition'].forEach(k => {
+        ['run', 'weight', 'nutrition', 'waist'].forEach(k => {
           if (inc[k] == null) return;
           const empty = ex[k] == null || (k === 'nutrition' && !ex[k].kcal);
           if (empty) { patch[k] = inc[k]; added++; } else kept++;
         });
-        if (Object.keys(patch).length) batch.set(db.collection('logs').doc(uid).collection('days').doc(d), patch, { merge: true });
+        if (Object.keys(patch).length)
+          batch.set(db.collection('logs').doc(uid).collection('days').doc(d), patch, { merge: true });
       });
       await batch.commit();
     }
-    msg.textContent = 'Imported ' + added + ' entries' + (kept ? ' (kept ' + kept + ' you had already logged)' : '') + '.' +
+
+    // Photos (restore only dates that don't already exist)
+    let photosAdded = 0;
+    const incomingPhotos = o.photos ? Object.keys(o.photos) : [];
+    if (incomingPhotos.length) {
+      msg.textContent = 'Restoring ' + incomingPhotos.length + ' check-in photos…';
+      const existingSnap = await db.collection('logs').doc(uid).collection('photos').get();
+      const existingDates = new Set();
+      existingSnap.forEach(d => existingDates.add(d.id));
+      const toAdd = incomingPhotos.filter(d => !existingDates.has(d));
+      for (let i = 0; i < toAdd.length; i += 400) {
+        const batch = db.batch();
+        toAdd.slice(i, i + 400).forEach(d => {
+          batch.set(db.collection('logs').doc(uid).collection('photos').doc(d), o.photos[d]);
+          photosAdded++;
+        });
+        await batch.commit();
+      }
+    }
+
+    msg.textContent = 'Restored ' + added + ' entries' + (kept ? ' (kept ' + kept + ' you had)' : '') +
+      (photosAdded ? ', ' + photosAdded + ' photos' : '') + '.' +
       (prof.race ? ' Race plan added.' : '') + (programAdded ? ' Programme added.' : (o.profile?.programText ? ' Your existing programme was kept.' : ''));
     input.value = '';
     fillExtraSettings();
     await loadToday();
     renderProgram();
+    renderPhotos().catch(() => {});
   } catch (e) {
     console.error(e);
     msg.textContent = 'Import failed: ' + e.message;
   }
 }
 async function exportData() {
-  const uid = currentUser;
-  const snap = await db.collection('logs').doc(uid).collection('days').get();
-  const days = {};
-  snap.forEach(d => { days[d.id] = d.data(); });
-  const out = { app: 'native-muscle', kind: 'export', user: profiles[uid]?.name || uid, exported: new Date().toISOString(), profile: profiles[uid] || {}, days };
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
-  a.download = 'native-muscle-' + String(profiles[uid]?.name || uid).toLowerCase().replace(/\W+/g, '-') + '-' + todayStr() + '.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const btn = document.getElementById('export-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Exporting…'; }
+  try {
+    const uid = currentUser;
+    const [daysSnap, photosSnap] = await Promise.all([
+      db.collection('logs').doc(uid).collection('days').get(),
+      db.collection('logs').doc(uid).collection('photos').get(),
+    ]);
+    const days = {}, photos = {};
+    daysSnap.forEach(d => { days[d.id] = d.data(); });
+    photosSnap.forEach(d => { photos[d.id] = d.data(); });
+    const out = { app: 'native-muscle', kind: 'export', user: profiles[uid]?.name || uid, exported: new Date().toISOString(), profile: profiles[uid] || {}, days, photos };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+    a.download = 'native-muscle-' + String(profiles[uid]?.name || uid).toLowerCase().replace(/\W+/g, '-') + '-' + todayStr() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Export backup (.json)'; }
+  }
 }
 
 // ── Boot ───────────────────────────────────────
